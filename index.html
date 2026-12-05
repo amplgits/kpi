@@ -304,6 +304,14 @@ html,body{overflow-x:clip;max-width:100%}
 @media (max-width:767px){.brand-t b .hm{display:none}}
 .brand-t b em{font-style:normal}
 
+.sechead{scroll-margin-top:150px}
+.sitecard .sec{cursor:pointer}
+.sitecard .sec small::after{content:' \2193';opacity:.7}
+
+.grid.one{grid-template-columns:1fr!important}
+.grid.one .chartbox:not([style*='height']){height:400px}
+@media (max-width:767px){.grid.one .chartbox:not([style*='height']){height:320px}}
+
 </style>
 </head>
 <body>
@@ -596,9 +604,9 @@ document.addEventListener('pointerdown',e=>{ const b=e.target.closest('.ibtn,.bt
 const PAL=[
   {g:['#FFC21A','#FF6A00'],line:['#FFB000','#FF6A00'],solid:'#F57C00',lbl:'#E8590C',lt:'#fff'},               // latest
   {g:['#4F86CC','#1B4F9C'],line:['#4F86CC','#1B4F9C'],solid:'#2E6BB8',lbl:'#1B4F9C',lt:'#fff'},               // previous
-  {g:['#D9E3F0','#B7C6DC'],line:['#9FB8DA','#6F93C6'],solid:'#7FA0CF',lbl:'#B7C6DC',lt:'#0B2A5B'},           // older
-  {g:['#CFEBE3','#9AD1C2'],line:['#6FB9A6','#3E9C86'],solid:'#4FA892',lbl:'#9AD1C2',lt:'#0B2A5B'},
-  {g:['#E4DDF4','#BDB0DE'],line:['#9C8BCB','#7561B3'],solid:'#8A78C2',lbl:'#BDB0DE',lt:'#0B2A5B'}
+  {g:['#3FD08F','#0E8F5F'],line:['#2FC285','#0E8F5F'],solid:'#12A06A',lbl:'#0E8F5F',lt:'#fff'},               // older: vivid green (was pale)
+  {g:['#B58CF0','#6B3FC4'],line:['#A67BEA','#6B3FC4'],solid:'#7E52D3',lbl:'#6B3FC4',lt:'#fff'},
+  {g:['#3CC4D8','#0B8CA5'],line:['#2FB8CE','#0B8CA5'],solid:'#139DB5',lbl:'#0B8CA5',lt:'#fff'}
 ];
 function fyAge(fy){ const L=S.M.fyList; return L.length-1-L.indexOf(fy); }
 function fyPal(fy){ const a=fyAge(fy); return PAL[a<=0?0:a===1?1:a===2?2:3+((a-3)%2)]; }
@@ -709,18 +717,18 @@ function tipBase(T){ return {confine:true,appendToBody:true,backgroundColor:T.ti
 function lineOption(o){
   const T=tokens(),P=o.periods,n=P.length,view=o.view,dec=o.dec==null?1:o.dec;
   const multi=!!o.multi, wide=innerWidth>=640;
-  const showLbl=n<=12&&(!multi||o.multi.length<=3);
+  const mon=view==='month'&&n>12; const showLbl=(n<=12||mon)&&(!multi||o.multi.length<=3);
   let ymax=0; (multi?[].concat(...o.multi.map(s=>s.values)):o.values).forEach(v=>{if(v!=null&&v>ymax)ymax=v}); if(o.target&&o.target>ymax) ymax=o.target;
   const yMax=niceMax(ymax*1.16||1);
   const mkLine=o.target?{silent:true,symbol:'none',animation:false,lineStyle:{type:[2,5],color:T.target,width:2.2,cap:'round'},label:{show:false},data:[{yAxis:o.target}]}:null;
-  const zoom=view==='month'&&n>12;
+  const zoom=false;
   const series=[];
-  const mk=(name,data,pal,extra)=>{ const[a,b]=pal.line; return Object.assign({type:'line',name,data,symbol:'circle',symbolSize:13,connectNulls:false,z:3,
+  const mk=(name,data,pal,extra)=>{ const[a,b]=pal.line; return Object.assign({type:'line',name,data,symbol:'circle',symbolSize:mon?10:13,connectNulls:false,z:3,
     lineStyle:{width:6,cap:'round',join:'round',color:LG(0,0,1,0,[a,b]),shadowBlur:14,shadowColor:hexA(b,.5),shadowOffsetY:10},
     itemStyle:{color:RG([[0,'#ffffff'],[.3,a],[1,b]]),borderColor:'#ffffff',borderWidth:1.6,shadowBlur:10,shadowColor:hexA(b,.6),shadowOffsetY:5},
     areaStyle:{color:LG(0,0,0,1,[hexA(b,.30),hexA(b,0)])},
     emphasis:{focus:'none',scale:1.75,itemStyle:{shadowBlur:28,shadowColor:hexA(b,.95),borderWidth:2.6}},
-    label:{show:showLbl,position:'top',distance:9,formatter:p=>p.value==null?'':num(p.value,dec),color:pal.lt||'#fff',backgroundColor:pal.lbl||b,padding:[3,8],borderRadius:10,fontSize:11.5,fontWeight:700,shadowBlur:6,shadowColor:'rgba(0,0,0,.28)',shadowOffsetY:3,fontFamily:FONT}},extra||{}); };
+    label:{show:showLbl,position:'top',distance:mon?7:9,formatter:p=>p.value==null?'':num(p.value,dec),color:pal.lt||'#fff',backgroundColor:pal.lbl||b,padding:mon?[2,5]:[3,8],borderRadius:mon?8:10,fontSize:mon?10:11.5,fontWeight:700,shadowBlur:6,shadowColor:'rgba(0,0,0,.28)',shadowOffsetY:3,fontFamily:FONT}},extra||{}); };
   let first=true;
   if(!multi){
     const fys=[...new Set(P.map(p=>p.fy))];
@@ -743,10 +751,10 @@ function lineOption(o){
     return h; };
   const opt=Object.assign({
     textStyle:{fontFamily:FONT},
-    grid:{left:64,right:26,top:multi?58:44,bottom:zoom?70:(view==='month'?46:52),containLabel:false},
+    grid:{left:64,right:26,top:multi?58:44,bottom:view==='month'?58:52,containLabel:false},
     legend:multi?{top:0,left:'center',icon:'circle',itemWidth:12,itemHeight:12,itemGap:16,textStyle:{color:T.text,fontWeight:700,fontSize:12.5,fontFamily:FONT},data:o.multi.map(s=>s.name)}:{show:false},
     tooltip:Object.assign(tipBase(T),{trigger:'axis',formatter:tt,axisPointer:{type:'line',snap:true,lineStyle:{width:2.2,color:LG(0,0,0,1,['rgba(15,76,154,0)',T.laser,'rgba(15,76,154,0)']),shadowBlur:10,shadowColor:T.laser}}}),
-    xAxis:{type:'category',data:P.map(p=>p.ax),boundaryGap:true,axisLine:{lineStyle:{color:T.grid}},axisTick:{show:false},axisLabel:{color:T.muted,fontSize:view==='month'?10.5:12,lineHeight:15,interval:n>16?'auto':0,hideOverlap:true,rotate:view==='month'&&n>10?38:0}},
+    xAxis:{type:'category',data:P.map(p=>p.ax),boundaryGap:true,axisLine:{lineStyle:{color:T.grid}},axisTick:{show:false},axisLabel:{color:T.muted,fontSize:view==='month'?11:12,lineHeight:15,interval:0,hideOverlap:false,rotate:view==='month'&&n>10?(wide?40:60):0}},
     yAxis:{type:'value',min:0,max:yMax,name:o.yName,nameLocation:'middle',nameGap:46,nameTextStyle:{color:T.muted,fontSize:12,fontWeight:700},axisLabel:{color:T.muted,fontSize:11.5},splitNumber:5,splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
     dataZoom:zoom?[{type:'inside',startValue:wide?0:Math.max(0,n-12),endValue:n-1,zoomOnMouseWheel:'ctrl',moveOnMouseMove:true,preventDefaultMouseMove:false},{type:'slider',height:18,bottom:8,startValue:wide?0:Math.max(0,n-12),endValue:n-1,borderColor:'transparent',backgroundColor:T.grid,fillerColor:hexA('#5AB0F0',.28),handleStyle:{color:'#0F4C9A',borderColor:'#fff'},textStyle:{color:T.muted,fontSize:10},brushSelect:false}]:[],
     series},animBase());
@@ -858,7 +866,7 @@ function chartCard(c){
   return card;
 }
 function remarksEl(lines){ if(!lines||!lines.length) return null; return el('div',{class:'remarks card3d tilt rise','data-tilt':'2'},el('div',{class:'eyebrow'},'REMARKS'),el('ul',{},lines.map(t=>el('li',{},t)))); }
-function groupEl(g,i){ return el('section',{class:'group'},el('h2',{class:'rise',style:`--i:${i}`},g.title),el('div',{class:'sub'},g.sub),g.legend||null,el('div',{class:'grid'},g.cards),remarksEl(g.remarks)); }
+function groupEl(g,i){ return el('section',{class:'group'},el('h2',{class:'rise',style:`--i:${i}`},g.title),el('div',{class:'sub'},g.sub),g.legend||null,el('div',{class:'grid'+(S.view==='month'?' one':'')},g.cards),remarksEl(g.remarks)); }
 const hasData=a=>a.some(v=>v!=null);
 function simpleTable(P,cols){ // cols:[{name,vals,dec}]
   return {head:['Period',...cols.map(c=>c.name)],rows:P.map((p,i)=>[p.long,...cols.map(c=>c.vals[i]==null?null:num(c.vals[i],c.dec))])}; }
@@ -884,16 +892,16 @@ function buildExcGroups(site,P){
   if(hasData(pf)){ const t=simpleTable(P,[{name:'Powder factor',vals:pf,dec:2}]); groups.push({title:`${site} – Powder Factor`,sub:'Site level  ·  all excavator models combined',cards:[chartCard({title:'Powder factor',i:ci++,table:t,build:()=>lineOption({periods:P,view,values:pf,yName:'Powder factor',dec:2,unit:''})})],remarks:remarksPF(pf,P,view)}); }
   return groups;
 }
+const SHOW_DUMPER_REMARKS=false; // dumper-factor remarks switched off (set true to bring them back)
 const DF_OB=[['dfObVB','Insitu OB (V+B)','#0F4C9A'],['dfObS','Insitu OB (S)','#FF6A00'],['dfObV500','Insitu OB (V 500)','#1B8A3A']];
 const DF_COAL=[['dfCoalVB','Coal (V+B)','#0F4C9A'],['dfCoalV500','Coal (V 500)','#1B8A3A'],['dfCoalS','Coal (S)','#FF6A00'],['dfCoalBodyV','Coal Body (V)','#7B3FA0']];
 function buildTipGroups(site,P){
   const M=S.M,view=S.view,models=M.models('tip',site),groups=[]; let ci=2;
   const whCards=models.map(m=>({title:m,vals:aggModel('tip',site,m,'wh',P)}));
   groups.push({title:`${site} – Working Hours per Day (Transportation)`,sub:'Hrs / Day  ·  one chart per vehicle model',cards:whCards.map(c=>chartCard({title:c.title,i:ci++,hasData:hasData(c.vals),table:simpleTable(P,[{name:c.title+' (hrs/day)',vals:c.vals,dec:1}]),build:()=>lineOption({periods:P,view,values:c.vals,yName:'Hrs / Day',dec:1,unit:'hrs/day'})})),remarks:remarksTip(whCards,P,view)});
-  const mkDf=(defs,title)=>{ const ss=defs.map(d=>({name:d[1],color:d[2],values:aggSite('tip',site,d[0],P)})).filter(s=>hasData(s.values)); if(!ss.length) return null; return {ss,card:chartCard({title,i:ci++,table:simpleTable(P,ss.map(s=>({name:s.name,vals:s.values,dec:1}))),build:()=>lineOption({periods:P,view,multi:ss,yName:'Cum',dec:1,unit:'Cum'})})}; };
-  const ob=mkDf(DF_OB,'Overburden dumper factor, Cum'), co=mkDf(DF_COAL,'Coal dumper factor, Cum');
-  const cards=[ob,co].filter(Boolean);
-  if(cards.length) groups.push({title:`${site} – Dumper Factor`,sub:'Cum  ·  by material and vehicle type  ·  site totals',cards:cards.map(c=>c.card),remarks:remarksDumper([].concat(...cards.map(c=>c.ss)),P,view)});
+  const mkDf=(defs,label)=>{ const cards=defs.map(d=>({name:d[1],vals:aggSite('tip',site,d[0],P)})).filter(c=>hasData(c.vals)).map(c=>chartCard({title:c.name,i:ci++,hasData:true,table:simpleTable(P,[{name:c.name+' (Cum)',vals:c.vals,dec:1}]),build:()=>lineOption({periods:P,view,values:c.vals,yName:'Cum',dec:1,unit:'Cum'})}));
+    if(cards.length) groups.push({title:`${site} \u2013 Dumper Factor (${label})`,sub:`Cum  \u00B7  one chart per factor  \u00B7  site totals`,cards,remarks:SHOW_DUMPER_REMARKS?[]:null}); };
+  mkDf(DF_OB,'Overburden'); mkDf(DF_COAL,'Coal');
   return groups;
 }
 
@@ -906,7 +914,7 @@ function heroEl(){ const M=S.M; const nE=M.sites.filter(s=>M.models('exc',s).len
     el('div',{},el('div',{class:'eyebrow'},'PROJECT-WISE PERFORMANCE REVIEW'),el('h1',{},'Excavation & Transportation Performance'),el('p',{},'Three-year review by site and equipment model'),fyPills(),el('div',{class:'sub',style:'margin-top:10px;font-style:italic'},`${fyTag(M.fyList[M.fyList.length-1])}  ·  data covers the period up to ${MONL[+M.months[M.last].slice(5,7)-1]} only`)),
     el('div',{class:'tiles'},tile(nE,'Excavation sites'),tile(nT,'Transportation sites'),tile(M.fyList.length,'Financial years'))); }
 function siteCardEl(site,turn){ const M=S.M,idx=M.sites.indexOf(site)+1; const eM=M.models('exc',site),tM=M.models('tip',site);
-  const mk=(sec,m,cls,ic,label,list,noun)=>{ const dis=!m.length; return el('button',{class:'sec '+cls,role:'tab','aria-selected':S.section===sec,disabled:dis,'data-sec':sec,onclick:()=>{ if(S.section===sec) return; S.section=sec; writeHash(); render({keepScroll:true,noTurn:true}); }},el('div',{class:'row'},el('span',{class:'pillic '+cls,html:icon(ic)}),el('span',{class:'eyebrow'+(cls==='tp'?' b':'')},label)),el('div',{class:'big'},dis?'No data':`${m.length} ${noun}${m.length>1?'s':''}`),el('small',{},list)); };
+  const mk=(sec,m,cls,ic,label,list,noun)=>{ const dis=!m.length; return el('button',{class:'sec '+cls,role:'tab','aria-selected':S.section===sec,disabled:dis,'data-sec':sec,onclick:()=>jumpSec(sec)},el('div',{class:'row'},el('span',{class:'pillic '+cls,html:icon(ic)}),el('span',{class:'eyebrow'+(cls==='tp'?' b':'')},label)),el('div',{class:'big'},dis?'No data':`${m.length} ${noun}${m.length>1?'s':''}`),el('small',{},list)); };
   return el('section',{class:'sitecard card3d tilt rise sweep'+(turn?' turn':''),'data-tilt':'2.4',style:'--i:1'},
     el('div',{},el('div',{class:'eyebrow'},`SITE ${pad2(idx)} OF ${pad2(M.sites.length)}`),el('h2',{class:'sitename'},site),el('div',{class:'sub'},`Equipment-model performance  ·  ${fyName(M.fyList[0])} to ${fyTag(M.fyList[M.fyList.length-1])}`)),
     el('div',{class:'secs',role:'tablist','aria-label':'Equipment section'},
@@ -926,15 +934,14 @@ function render(opts){ opts=opts||{}; const M=S.M, y=window.scrollY; disposeChar
   if(S.section==='exc'&&!eM.length) S.section='tip'; if(S.section==='tip'&&!tM.length) S.section='exc';
   const P=buildPeriods(S.view);
   main.append(heroEl(),siteCardEl(S.site,!opts.noTurn&&FX()));
-  const ex=S.section==='exc';
-  main.append(el('div',{class:'sechead rise',style:'--i:2'},el('span',{class:'pillic '+(ex?'ex':'tp'),html:icon(ex?'excavator':'truck')}),el('span',{class:'eyebrow'+(ex?'':' b')},ex?'EXCAVATION':'TRANSPORTATION'),el('span',{class:'spacer'}),fyPills()));
-  const groups=ex?buildExcGroups(S.site,P):buildTipGroups(S.site,P);
-  if(!groups.length) main.append(el('div',{class:'empty card3d'},'No data for this selection.'));
-  groups.forEach((g,i)=>main.append(groupEl(g,i+3)));
+  const secs=[]; if(eM.length) secs.push('exc'); if(tM.length) secs.push('tip'); let gi=3, any=false;
+  secs.forEach(sec=>{ const ex=sec==='exc'; main.append(el('div',{class:'sechead rise',id:'sec-'+sec,style:'--i:2'},el('span',{class:'pillic '+(ex?'ex':'tp'),html:icon(ex?'excavator':'truck')}),el('span',{class:'eyebrow'+(ex?'':' b')},ex?'EXCAVATION':'TRANSPORTATION'),el('span',{class:'spacer'}),fyPills()));
+    const groups=ex?buildExcGroups(S.site,P):buildTipGroups(S.site,P); if(groups.length) any=true; groups.forEach(g=>main.append(groupEl(g,gi++))); });
+  if(!any) main.append(el('div',{class:'empty card3d'},'No data for this selection.'));
   const lastFy=M.fyList[M.fyList.length-1];
   main.append(el('div',{class:'foot'},el('span',{},`${fyTag(lastFy)}  ·  data covers the period up to ${MONL[+M.months[M.last].slice(5,7)-1]} only`),el('span',{},`Site ${pad2(M.sites.indexOf(S.site)+1)} of ${pad2(M.sites.length)}`)));
   updateDock(); writeHash();
-  if(opts.keepScroll) window.scrollTo(0,y); else if(!opts.first) window.scrollTo({top:0,behavior:'smooth'});
+  if(opts.keepScroll) window.scrollTo(0,y); else if(opts.first&&S.section==='tip'&&$('#sec-tip')) setTimeout(()=>jumpSec('tip',true),250); else if(!opts.first) window.scrollTo({top:0,behavior:'smooth'});
   if(opts.pulse) $$('.card',main).forEach(c=>c.classList.add('pulse'));
   S.noAnim=false;
   $('#dockFy').replaceChildren(fyPills());
@@ -970,6 +977,11 @@ function setTheme(t,evt){ if(t===S.theme) return; const apply=()=>{ applyTheme(t
   if(document.startViewTransition&&FX()){ const x=evt&&evt.clientX!=null?evt.clientX:innerWidth-60,y=evt&&evt.clientY!=null?evt.clientY:40; const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
     const vt=document.startViewTransition(apply); vt.ready.then(()=>{ document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:750,easing:'cubic-bezier(.65,0,.25,1)',pseudoElement:'::view-transition-new(root)'}); }).catch(()=>{}); }
   else apply(); }
+
+/* ================= section jump + scroll tracking ================= */
+function markSec(sec){ S.section=sec; $$('.sitecard .sec').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec===sec)); }
+function jumpSec(sec,instant){ const t=$('#sec-'+sec); if(!t) return; markSec(sec); S.jumping=Date.now(); const top=t.getBoundingClientRect().top+window.scrollY-(window.innerWidth>767?150:76); window.scrollTo({top:Math.max(0,top),behavior:instant||!FX()?'auto':'smooth'}); writeHash(); }
+function trackSec(){ let raf=0; addEventListener('scroll',()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; if(S.jumping&&Date.now()-S.jumping<900) return; const e=$('#sec-exc'),t=$('#sec-tip'); if(!e||!t) return; const lim=window.innerWidth>767?190:110; const sec=t.getBoundingClientRect().top<=lim?'tip':'exc'; if(sec!==S.section){ markSec(sec); writeHash(); } }); },{passive:true}); }
 
 /* ================= modals ================= */
 let modalEl=null;
@@ -1197,7 +1209,7 @@ function init(){
   $('#btnUpload').addEventListener('click',openUpload); $('#btnTargets').addEventListener('click',openTargets);
   addEventListener('online',setOnline); addEventListener('offline',setOnline); setOnline();
   window.addEventListener('keydown',e=>{ if(e.altKey&&e.key.toLowerCase()==='r'){ S.reduce=!S.reduce; document.body.classList.toggle('reduce',S.reduce); ls.set('ampl.reduce',S.reduce?'1':'0'); toast(S.reduce?'Effects reduced':'Effects on','ok',1500); } });
-  bindDock(); bindTilt(); bindGyro(); bindInstall(); registerSW(); startBG(); boot();
+  bindDock(); trackSec(); bindTilt(); bindGyro(); bindInstall(); registerSW(); startBG(); boot();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
