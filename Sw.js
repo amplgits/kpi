@@ -1,5 +1,5 @@
 /* AMPL Performance Hub - service worker. App shell offline; data is cached by the app itself (localStorage). */
-const V='ampl-shell-v3';const SHELL=['./','index.html','manifest.webmanifest'];
+const V='ampl-shell-v6';const SHELL=['./','index.html','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 const CDN=/^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
