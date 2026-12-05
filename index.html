@@ -865,7 +865,8 @@ function chartCard(c){
   if(hasAny){ registerChart(box,c.build); } else box.append(el('div',{class:'nodata'},'No data for this selection'));
   return card;
 }
-function remarksEl(lines){ if(!lines||!lines.length) return null; return el('div',{class:'remarks card3d tilt rise','data-tilt':'2'},el('div',{class:'eyebrow'},'REMARKS'),el('ul',{},lines.map(t=>el('li',{},t)))); }
+const SHOW_REMARKS=false; // remarks panels are switched off everywhere (set true to bring them back)
+function remarksEl(lines){ if(!SHOW_REMARKS||!lines||!lines.length) return null; return el('div',{class:'remarks card3d tilt rise','data-tilt':'2'},el('div',{class:'eyebrow'},'REMARKS'),el('ul',{},lines.map(t=>el('li',{},t)))); }
 function groupEl(g,i){ return el('section',{class:'group'},el('h2',{class:'rise',style:`--i:${i}`},g.title),el('div',{class:'sub'},g.sub),g.legend||null,el('div',{class:'grid'+(S.view==='month'?' one':'')},g.cards),remarksEl(g.remarks)); }
 const hasData=a=>a.some(v=>v!=null);
 function simpleTable(P,cols){ // cols:[{name,vals,dec}]
@@ -892,7 +893,6 @@ function buildExcGroups(site,P){
   if(hasData(pf)){ const t=simpleTable(P,[{name:'Powder factor',vals:pf,dec:2}]); groups.push({title:`${site} – Powder Factor`,sub:'Site level  ·  all excavator models combined',cards:[chartCard({title:'Powder factor',i:ci++,table:t,build:()=>lineOption({periods:P,view,values:pf,yName:'Powder factor',dec:2,unit:''})})],remarks:remarksPF(pf,P,view)}); }
   return groups;
 }
-const SHOW_DUMPER_REMARKS=false; // dumper-factor remarks switched off (set true to bring them back)
 const DF_OB=[['dfObVB','Insitu OB (V+B)','#0F4C9A'],['dfObS','Insitu OB (S)','#FF6A00'],['dfObV500','Insitu OB (V 500)','#1B8A3A']];
 const DF_COAL=[['dfCoalVB','Coal (V+B)','#0F4C9A'],['dfCoalV500','Coal (V 500)','#1B8A3A'],['dfCoalS','Coal (S)','#FF6A00'],['dfCoalBodyV','Coal Body (V)','#7B3FA0']];
 function buildTipGroups(site,P){
@@ -900,7 +900,7 @@ function buildTipGroups(site,P){
   const whCards=models.map(m=>({title:m,vals:aggModel('tip',site,m,'wh',P)}));
   groups.push({title:`${site} – Working Hours per Day (Transportation)`,sub:'Hrs / Day  ·  one chart per vehicle model',cards:whCards.map(c=>chartCard({title:c.title,i:ci++,hasData:hasData(c.vals),table:simpleTable(P,[{name:c.title+' (hrs/day)',vals:c.vals,dec:1}]),build:()=>lineOption({periods:P,view,values:c.vals,yName:'Hrs / Day',dec:1,unit:'hrs/day'})})),remarks:remarksTip(whCards,P,view)});
   const mkDf=(defs,label)=>{ const cards=defs.map(d=>({name:d[1],vals:aggSite('tip',site,d[0],P)})).filter(c=>hasData(c.vals)).map(c=>chartCard({title:c.name,i:ci++,hasData:true,table:simpleTable(P,[{name:c.name+' (Cum)',vals:c.vals,dec:1}]),build:()=>lineOption({periods:P,view,values:c.vals,yName:'Cum',dec:1,unit:'Cum'})}));
-    if(cards.length) groups.push({title:`${site} \u2013 Dumper Factor (${label})`,sub:`Cum  \u00B7  one chart per factor  \u00B7  site totals`,cards,remarks:SHOW_DUMPER_REMARKS?[]:null}); };
+    if(cards.length) groups.push({title:`${site} \u2013 Dumper Factor (${label})`,sub:`Cum  \u00B7  one chart per factor  \u00B7  site totals`,cards,remarks:null}); };
   mkDf(DF_OB,'Overburden'); mkDf(DF_COAL,'Coal');
   return groups;
 }
