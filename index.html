@@ -775,6 +775,8 @@ function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c
 const hexA=(h,a)=>{const[r,g,b]=hex2rgb(h);return`rgba(${r},${g},${b},${a})`};
 const mix=(h,t,k)=>{const a=hex2rgb(h),b=hex2rgb(t);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const lighten=(h,k)=>mix(h,'#ffffff',k), darken=(h,k)=>mix(h,'#000000',k);
+/* round axis top: returns a round maximum plus a matching tick step (e.g. 27.95 -> 30 step 5, 309 -> 350 step 50) */
+function roundAxis(v){ if(!(v>0)) return {max:1,step:.2}; const raw=v/7, mag=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/mag, nf=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10, step=+(nf*mag).toPrecision(12); return {max:+(Math.ceil(v/step-1e-9)*step).toPrecision(12),step}; }
 function niceMax(x){ if(!(x>0)) return 1; const mag=Math.pow(10,Math.floor(Math.log10(x))); const f=x/mag; const nf=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10; return nf*mag; }
 const LBL_MIN=()=>innerWidth<600?2.2:innerWidth<1000?1.2:0.6;
 const LG=(x,y,x2,y2,stops)=>new echarts.graphic.LinearGradient(x,y,x2,y2,stops.map((c,i)=>({offset:i/(stops.length-1),color:c})));
@@ -796,7 +798,7 @@ function lineOption(o){
   const multi=!!o.multi, wide=innerWidth>=640;
   const mon=view==='month'&&n>12; const showLbl=multi?(n<=12&&o.multi.length<=3):(n<=12||mon);
   let ymax=0; (multi?[].concat(...o.multi.map(s=>s.values)):o.values).forEach(v=>{if(v!=null&&v>ymax)ymax=v}); if(o.target&&o.target>ymax) ymax=o.target;
-  const dmax=ymax; const yMax=o.target?Math.max(o.target*1.3,dmax*1.04):niceMax(ymax*1.16||1);   // axis top = target + 30% (grows only if data would be cut)
+  const dmax=ymax, ax=o.fixMax?{max:o.fixMax,step:o.fixMax/6}:roundAxis(o.target?Math.max(o.target*1.3,dmax*1.04):dmax*1.16||1), yMax=ax.max;   // axis top = target + 30% rounded UP to a round number (Working Hours: fixed 24)
   const mkLine=o.target?{silent:true,symbol:'none',animation:false,lineStyle:{type:[2,5],color:T.target,width:2.2,cap:'round'},label:{show:false},data:[{yAxis:o.target}]}:null;
   const zoom=false;
   const series=[];
@@ -832,7 +834,7 @@ function lineOption(o){
     legend:multi?{top:0,left:'center',icon:'circle',itemWidth:12,itemHeight:12,itemGap:16,textStyle:{color:T.text,fontWeight:700,fontSize:12.5,fontFamily:FONT},data:o.multi.map(s=>s.name)}:{show:false},
     tooltip:Object.assign(tipBase(T),{trigger:'axis',formatter:tt,axisPointer:{type:'line',snap:true,lineStyle:{width:2.2,color:LG(0,0,0,1,['rgba(15,76,154,0)',T.laser,'rgba(15,76,154,0)']),shadowBlur:10,shadowColor:T.laser}}}),
     xAxis:{type:'category',data:P.map(p=>p.ax),boundaryGap:true,axisLine:{lineStyle:{color:T.grid}},axisTick:{show:false},axisLabel:{color:T.muted,fontSize:view==='month'?11:12,lineHeight:15,interval:0,hideOverlap:false,rotate:view==='month'&&n>10?(wide?40:60):0}},
-    yAxis:{type:'value',min:0,max:yMax,name:o.yName,nameLocation:'middle',nameGap:46,nameTextStyle:{color:T.muted,fontSize:12,fontWeight:700},axisLabel:{color:T.muted,fontSize:11.5},splitNumber:5,splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
+    yAxis:{type:'value',min:0,max:yMax,name:o.yName,nameLocation:'middle',nameGap:46,nameTextStyle:{color:T.muted,fontSize:12,fontWeight:700},axisLabel:{color:T.muted,fontSize:11.5},interval:ax.step,splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
     dataZoom:zoom?[{type:'inside',startValue:wide?0:Math.max(0,n-12),endValue:n-1,zoomOnMouseWheel:'ctrl',moveOnMouseMove:true,preventDefaultMouseMove:false},{type:'slider',height:18,bottom:8,startValue:wide?0:Math.max(0,n-12),endValue:n-1,borderColor:'transparent',backgroundColor:T.grid,fillerColor:hexA('#5AB0F0',.28),handleStyle:{color:'#0F4C9A',borderColor:'#fff'},textStyle:{color:T.muted,fontSize:10},brushSelect:false}]:[],
     series},animBase());
   return opt;
@@ -953,11 +955,11 @@ function buildExcGroups(site,P){
   const M=S.M,view=S.view,models=M.models('exc',site),groups=[]; let ci=2;
   const prodCards=models.map(m=>({title:m,vals:aggModel('exc',site,m,'prod',P),target:M.target(site,'Excavator',m,'prod')}));
   const whCards=models.map(m=>({title:m,vals:aggModel('exc',site,m,'wh',P),target:M.target(site,'Excavator',m,'wh')}));
-  const mkLineCards=(cards,yName,unit,dec,tdec)=>cards.map(c=>{ const tb=[{name:c.title+' ('+unit+')',vals:c.vals,dec}]; if(c.target) tb.push({name:'Target',vals:P.map(()=>c.target),dec:tdec}); const t=simpleTable(P,tb); if(c.target){ t.head.push('vs target'); t.rows.forEach((r,i)=>r.push(c.vals[i]==null?null:sgn((c.vals[i]-c.target)/c.target*100)+'%')); }
-    return chartCard({title:c.title,target:c.target,targetDec:tdec,i:ci++,hasData:hasData(c.vals),table:t,build:()=>lineOption({periods:P,view,values:c.vals,target:c.target,yName,dec,unit})}); });
+  const mkLineCards=(cards,yName,unit,dec,tdec,fixMax)=>cards.map(c=>{ const tb=[]; if(c.target) tb.push({name:'Target',vals:P.map(()=>c.target),dec:tdec}); tb.push({name:c.title+' ('+unit+')',vals:c.vals,dec}); const t=simpleTable(P,tb); if(c.target){ t.head.push('vs target'); t.rows.forEach((r,i)=>r.push(c.vals[i]==null?null:sgn((c.vals[i]-c.target)/c.target*100)+'%')); }
+    return chartCard({title:c.title,target:c.target,targetDec:tdec,i:ci++,hasData:hasData(c.vals),table:t,build:()=>lineOption({periods:P,view,values:c.vals,target:c.target,yName,dec,unit,fixMax})}); });
   if(prodCards.some(c=>hasData(c.vals))) groups.push({title:`${SN(site)} – Productivity by Model`,sub:'Cum / Hr  ·  one chart per model  ·  dotted line = target',cards:mkLineCards(prodCards,'Cum / Hr','Cum/Hr',0,0),remarks:remarksProd(prodCards,P,view,'prod')});
   const tset=[...new Set(whCards.map(c=>c.target).filter(Boolean))];
-  groups.push({title:`${SN(site)} – Working Hours per Day (Excavation)`,sub:`Hrs / Day  ·  one chart per model  ·  dotted line = target${tset.length===1?' '+num(tset[0],1):''}`,cards:mkLineCards(whCards,'Hrs / Day','hrs/day',1,1),remarks:remarksProd(whCards,P,view,'wh')});
+  groups.push({title:`${SN(site)} – Working Hours per Day (Excavation)`,sub:`Hrs / Day  ·  one chart per model  ·  dotted line = target${tset.length===1?' '+num(tset[0],1):''}`,cards:mkLineCards(whCards,'Hrs / Day','hrs/day',1,1,24),remarks:remarksProd(whCards,P,view,'wh')});
   // 24-hour breakup
   const bk=models.map(m=>({title:m,rows:breakup(site,m,P)}));
   const bw=view==='month'?13:view==='quarter'?22:32, ph=Math.max(170,P.length*(bw+17)+44);
@@ -976,7 +978,7 @@ const DF_COAL=[['dfCoalVB','Coal (V+B)','#0F4C9A'],['dfCoalV500','Coal (V 500)',
 function buildTipGroups(site,P){
   const M=S.M,view=S.view,models=M.models('tip',site),groups=[]; let ci=2;
   const whCards=models.map(m=>({title:m,vals:aggModel('tip',site,m,'wh',P)}));
-  groups.push({title:`${SN(site)} – Working Hours per Day (Transportation)`,sub:'Hrs / Day  ·  one chart per vehicle model',cards:whCards.map(c=>chartCard({title:c.title,i:ci++,hasData:hasData(c.vals),table:simpleTable(P,[{name:c.title+' (hrs/day)',vals:c.vals,dec:1}]),build:()=>lineOption({periods:P,view,values:c.vals,yName:'Hrs / Day',dec:1,unit:'hrs/day'})})),remarks:remarksTip(whCards,P,view)});
+  groups.push({title:`${SN(site)} – Working Hours per Day (Transportation)`,sub:'Hrs / Day  ·  one chart per vehicle model',cards:whCards.map(c=>chartCard({title:c.title,i:ci++,hasData:hasData(c.vals),table:simpleTable(P,[{name:c.title+' (hrs/day)',vals:c.vals,dec:1}]),build:()=>lineOption({periods:P,view,values:c.vals,yName:'Hrs / Day',dec:1,unit:'hrs/day',fixMax:24})})),remarks:remarksTip(whCards,P,view)});
   const mkDf=(defs,label)=>{ const cards=defs.map(d=>({name:d[1],vals:aggSite('tip',site,d[0],P)})).filter(c=>hasData(c.vals)).map(c=>chartCard({title:c.name,i:ci++,hasData:true,table:simpleTable(P,[{name:c.name+' (Cum)',vals:c.vals,dec:1}]),build:()=>lineOption({periods:P,view,values:c.vals,yName:'Cum',dec:1,unit:'Cum'})}));
     if(cards.length) groups.push({title:`${SN(site)} \u2013 Dumper Factor (${label})`,sub:`Cum  \u00B7  one chart per factor  \u00B7  site totals`,cards,remarks:null}); };
   mkDf(DF_OB,'Overburden'); mkDf(DF_COAL,'Coal');
