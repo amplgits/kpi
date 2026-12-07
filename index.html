@@ -767,9 +767,14 @@ function aggArr(arr,mask,periods,w){ return periods.map(p=>{ let s=0,ws=0,n=0,s2
 function aggModel(kind,site,model,key,periods){ const M=S.M, a=M.ser(kind,site,model,key); if(!a) return periods.map(()=>null); const wtd=M.agg==='WEIGHTED_BY_WORKING_HOURS'&&key!=='wh'; return aggArr(a,M.mask(kind,site,model),periods,wtd?M.ser(kind,site,model,'wh'):null); }
 function aggSite(kind,site,key,periods){ const M=S.M, a=M.ser(kind,site,'Overall',key); if(!a) return periods.map(()=>null); const wtd=M.agg==='WEIGHTED_BY_WORKING_HOURS'; return aggArr(a,a.map(v=>v>0),periods,wtd?M.ser(kind,site,'Overall','wh'):null); }
 const BREAK=[['wh','Working','#1B8A3A'],['maint','Under Maintenance','#8B0000'],['idleA','Allowable Idle','#E0A800'],['idleN','Non-Allowable Idle','#E8590C'],['susp','Suspended','#6B7A99'],['blast','Blasting','#7B3FA0']];
+/* split into whole 1/100 units that add up EXACTLY to the total (largest-remainder), and never let a real non-zero value round down to zero */
+function alloc(vals,total){ const T=Math.round(total*100), s=vals.reduce((a,b)=>a+b,0)||1, ex=vals.map(v=>v/s*T), fl=ex.map(Math.floor); let rem=T-fl.reduce((a,b)=>a+b,0);
+  const ord=ex.map((v,i)=>[v-fl[i],i]).sort((a,b)=>b[0]-a[0]); for(let k=0;k<rem;k++) fl[ord[k%ord.length][1]]++;
+  vals.forEach((v,i)=>{ if(v>1e-9&&fl[i]===0){ fl[fl.indexOf(Math.max(...fl))]--; fl[i]=1; } });
+  return fl.map(x=>x/100); }
+/* one row per period: 6 hour values (2 decimals, total exactly 24.00) with .p = 6 percentages (2 decimals, total exactly 100.00) */
 function breakup(site,model,periods){ const comps=BREAK.map(b=>aggModel('exc',site,model,b[0],periods));
-  return periods.map((p,i)=>{ const raw=comps.map(c=>c[i]); if(raw[0]==null) return null; const sum=raw.reduce((s,v)=>s+(v||0),0)||24; const sc=24/sum; return raw.map(v=>(v||0)*sc); }); }
-
+  return periods.map((p,i)=>{ const raw=comps.map(c=>c[i]); if(raw[0]==null) return null; const v=raw.map(x=>Math.max(0,x||0)); if(!(v.reduce((a,b)=>a+b,0)>0)) return null; const h=alloc(v,24); h.p=alloc(v,100); return h; }); }
 /* ================= colour + chart helpers ================= */
 function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 const hexA=(h,a)=>{const[r,g,b]=hex2rgb(h);return`rgba(${r},${g},${b},${a})`};
@@ -845,13 +850,13 @@ function breakupOption(o){
   const T=tokens(),P=o.periods,view=o.view,bw=view==='month'?13:view==='quarter'?22:32;
   const cats=P.map(p=>p.ax.replace(/\n/g,' '));
   const series=BREAK.map((b,k)=>({type:'bar',name:b[1],stack:'t',barWidth:bw,
-    data:P.map((p,i)=>{const r=o.rows[i];return r?{value:r[k]/24*100,hrs:r[k]}:null;}),
+    data:P.map((p,i)=>{const r=o.rows[i];return r?{value:r.p[k],hrs:r[k]}:null;}),
     itemStyle:{color:LG(0,0,0,1,[lighten(b[2],.3),b[2],darken(b[2],.28)]),borderColor:'rgba(255,255,255,.55)',borderWidth:.8,borderRadius:k===0?[8,0,0,8]:k===5?[0,8,8,0]:0,shadowBlur:8,shadowColor:'rgba(0,0,0,.3)',shadowOffsetY:4},
-    label:{show:view!=='month'||bw>=13,position:'inside',formatter:p=>p.data&&p.data.hrs>=LBL_MIN()?num(p.data.hrs,1):'',color:'#fff',fontWeight:700,fontSize:view==='month'?9.5:11.5,textShadowBlur:3,textShadowColor:'rgba(0,0,0,.55)',fontFamily:FONT},
+    label:{show:view!=='month'||bw>=13,position:'inside',formatter:p=>p.data&&p.data.hrs>=LBL_MIN()?num(p.data.hrs,2):'',color:'#fff',fontWeight:700,fontSize:view==='month'?9.5:11.5,textShadowBlur:3,textShadowColor:'rgba(0,0,0,.55)',fontFamily:FONT},
     emphasis:{focus:'series',itemStyle:{shadowBlur:18,shadowColor:hexA(b[2],.9)}}}));
   return Object.assign({textStyle:{fontFamily:FONT},
     grid:{left:o.left||96,right:26,top:8,bottom:30},
-    tooltip:Object.assign(tipBase(T),{trigger:'axis',axisPointer:{type:'shadow',shadowStyle:{color:hexA('#5AB0F0',.12)}},formatter:ps=>{ const i=ps[0].dataIndex,r=o.rows[i],p=P[i]; let h=`<div style="font-weight:800;font-family:Georgia,serif;margin-bottom:6px">${esc(p.long)}</div>`; if(!r) return h+'No data'; BREAK.forEach((b,k)=>{ h+=`<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><i style="width:11px;height:11px;border-radius:50%;background:${b[2]};display:inline-block"></i><span style="flex:1">${b[1]}</span><b>${num(r[k],1)} h</b><span style="color:${T.muted};width:44px;text-align:right">${num(r[k]/24*100,0)}%</span></div>`; }); return h; }}),
+    tooltip:Object.assign(tipBase(T),{trigger:'axis',axisPointer:{type:'shadow',shadowStyle:{color:hexA('#5AB0F0',.12)}},formatter:ps=>{ const i=ps[0].dataIndex,r=o.rows[i],p=P[i]; let h=`<div style="font-weight:800;font-family:Georgia,serif;margin-bottom:6px">${esc(p.long)}</div>`; if(!r) return h+'No data'; BREAK.forEach((b,k)=>{ h+=`<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><i style="width:11px;height:11px;border-radius:50%;background:${b[2]};display:inline-block"></i><span style="flex:1">${b[1]}</span><b>${num(r[k],2)} h</b><span style="color:${T.muted};width:58px;text-align:right">${num(r.p[k],2)}%</span></div>`; }); h+=`<div style="display:flex;gap:8px;margin-top:5px;padding-top:5px;border-top:1px solid ${T.grid}"><span style="flex:1;font-weight:700">Total</span><b>${num(r.reduce((a,b)=>a+b,0),2)} h</b><span style="color:${T.muted};width:58px;text-align:right">${num(r.p.reduce((a,b)=>a+b,0),2)}%</span></div>`; return h; }}),
     xAxis:{type:'value',min:0,max:100,interval:25,axisLabel:{formatter:'{value}%',color:T.muted,fontSize:11.5},splitLine:{lineStyle:{color:T.grid}}},
     yAxis:{type:'category',data:cats,inverse:true,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:T.text,fontSize:view==='month'?10.5:12.5,fontWeight:600}},
     series},animBase());
@@ -963,8 +968,8 @@ function buildExcGroups(site,P){
   // 24-hour breakup
   const bk=models.map(m=>({title:m,rows:breakup(site,m,P)}));
   const bw=view==='month'?13:view==='quarter'?22:32, ph=Math.max(170,P.length*(bw+17)+44);
-  const bCards=bk.map(c=>{ const t={head:['Period',...BREAK.map(b=>b[1]+' (h)')],rows:P.map((p,i)=>[p.long,...(c.rows[i]?c.rows[i].map(v=>num(v,1)):BREAK.map(()=>null))])};
-    return chartCard({title:c.title,i:ci++,hasData:c.rows.some(Boolean),table:t,height:ph,scroll:view==='month',extraInfo:'Components are averaged, then scaled so each bar totals 24 hrs (100%).',build:()=>breakupOption({periods:P,view,rows:c.rows})}); });
+  const bCards=bk.map(c=>{ const t={head:['Period',...BREAK.map(b=>b[1]+' (h)'),'Total (h)'],rows:P.map((p,i)=>[p.long,...(c.rows[i]?[...c.rows[i].map(v=>num(v,2)),num(c.rows[i].reduce((a,b)=>a+b,0),2)]:[...BREAK.map(()=>null),null])])};
+    return chartCard({title:c.title,i:ci++,hasData:c.rows.some(Boolean),table:t,height:ph,scroll:view==='month',extraInfo:'Components are averaged, then scaled so every bar totals exactly 24.00 hrs (100.00%). Hours and percentages are shown to 2 decimals; a real non-zero value is never shown as zero.',build:()=>breakupOption({periods:P,view,rows:c.rows})}); });
   const legend=el('div',{class:'legend rise'},BREAK.map(b=>el('span',{},el('i',{style:`background:radial-gradient(circle at 32% 28%,${lighten(b[2],.5)},${b[2]} 70%)`}),b[1])));
   groups.push({title:`${SN(site)} – 24-Hour Breakup per Excavator`,sub:`Hrs / Day  ·  one bar per ${view==='year'?'year':view==='quarter'?'quarter':'month'}  ·  each bar = 24 hours (100%)`,legend,cards:bCards,remarks:remarksBreak(bk,P,view)});
   // powder factor
