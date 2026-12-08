@@ -451,7 +451,7 @@ html{height:100%;scroll-behavior:auto}
 .zoomwrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .zoomhead{flex:0 0 auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding-right:50px;margin-bottom:6px}
 .zoomhead h3{font-size:clamp(20px,2.4vw,30px);margin:0}
-.zoomhead .sub{margin:0}
+.zoomhead .tpill{align-self:center;margin-left:auto}
 .zoombody{flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .zoombox{height:100%;width:100%}
 @media(max-width:767px){.modal.zoom{width:100vw;height:100dvh;border-radius:0;padding:12px 10px}.modal-b:has(.modal.zoom){padding:0}}
@@ -1036,7 +1036,7 @@ function chartCard(c){
 function openZoom(c){
   hideTip(); const t=(S.tabs||[]).find(x=>x.id===S.tab), sub=t&&t.group?t.group.title:'';
   const box=el('div',{class:'zoombox'}), body=el('div',{class:'zoombody'},box); let inst=null, ro2=null;
-  const m=openModal(el('div',{class:'zoomwrap'},el('div',{class:'zoomhead'},el('h3',{},c.title),sub?el('div',{class:'sub'},sub):null),body),{label:'Enlarged chart: '+c.title,onClose:()=>{ if(ro2) ro2.disconnect(); if(inst){ try{ inst.dispose(); }catch(e){} inst=null; } S.cbox=null; }});
+  const m=openModal(el('div',{class:'zoomwrap'},el('div',{class:'zoomhead'},el('h3',{},c.title),sub?el('div',{class:'sub'},sub):null,c.target?el('span',{class:'tpill',html:`<i></i>Target ${esc(num(c.target,c.targetDec==null?0:c.targetDec))}`}):null),body),{label:'Enlarged chart: '+c.title,onClose:()=>{ if(ro2) ro2.disconnect(); if(inst){ try{ inst.dispose(); }catch(e){} inst=null; } S.cbox=null; }});
   m.classList.add('zoom');
   const draw=(anim)=>{ if(!inst) return; S.cbox=box;
     if(!box.dataset.fit){ box.dataset.fit='1'; try{ const o0=c.build(box), ax=o0.xAxis, n=ax&&ax.data?ax.data.length:0; if(n>8&&body.clientWidth<n*38+100){ box.style.minWidth=(n*38+100)+'px'; inst.resize(); } }catch(e){} }   /* narrow screens: let the chart be wider than the screen (swipe sideways) so every label has room */ const na=S.noAnim; S.noAnim=!anim; try{ inst.setOption(c.build(box),true); }catch(e){} S.noAnim=na; S.cbox=null; };
