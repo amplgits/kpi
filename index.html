@@ -456,6 +456,14 @@ html{height:100%;scroll-behavior:auto}
 .zoombox{height:100%;width:100%}
 @media(max-width:767px){.modal.zoom{width:100vw;height:100dvh;border-radius:0;padding:12px 10px}.modal-b:has(.modal.zoom){padding:0}}
 
+/* ================= Overall (all sites compared) : site on/off buttons ================= */
+.sitebar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 4px 8px;padding:2px 0}
+.sitebar .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.sitebar .fypill{flex:0 0 auto;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sitebar .sitebtn{flex:0 0 auto;height:30px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-solid);color:var(--head);font-weight:800;font-size:12.5px;box-shadow:var(--shadow-s)}
+.sitebar .sitebtn:disabled{opacity:.45;cursor:default}
+@media (max-width:767px){.sitebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:6px;margin-bottom:4px}.sitebar::-webkit-scrollbar{display:none}.sitebar .lab{display:none}}
+
 </style>
 </head>
 <body>
@@ -739,8 +747,10 @@ const prefersReduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: redu
 
 /* ================= state ================= */
 const S={payload:null,M:null,site:null,view:'year',section:'exc',theme:'light',hidden:new Set(),from:null,to:null,reduce:false,
-  demo:!APPS_SCRIPT_URL,version:null,offline:false,usingSnapshot:false,charts:[],loaded:false,lastSync:null,fxLow:false};
+  siteOff:new Set(),demo:!APPS_SCRIPT_URL,version:null,offline:false,usingSnapshot:false,charts:[],loaded:false,lastSync:null,fxLow:false};
 window.__AMPL=S; // exposed for debugging / tests
+const OV='__overall__';                 // S.site has this value when "Overall" is picked in the Site drop-down
+const isOv=()=>S.site===OV;
 const FX=()=>!(S.reduce||document.body.classList.contains('reduce'));
 
 /* ================= toasts, tooltips, ripple ================= */
@@ -1039,7 +1049,7 @@ function openZoom(c){
   const m=openModal(el('div',{class:'zoomwrap'},el('div',{class:'zoomhead'},el('h3',{},c.title),sub?el('div',{class:'sub'},sub):null,c.target?el('span',{class:'tpill',html:`<i></i>Target ${esc(num(c.target,c.targetDec==null?0:c.targetDec))}`}):null),body),{label:'Enlarged chart: '+c.title,onClose:()=>{ if(ro2) ro2.disconnect(); if(inst){ try{ inst.dispose(); }catch(e){} inst=null; } S.cbox=null; }});
   m.classList.add('zoom');
   const draw=(anim)=>{ if(!inst) return; S.cbox=box;
-    if(!box.dataset.fit){ box.dataset.fit='1'; try{ const o0=c.build(box), ax=o0.xAxis, n=ax&&ax.data?ax.data.length:0; if(n>8&&body.clientWidth<n*38+100){ box.style.minWidth=(n*38+100)+'px'; inst.resize(); } }catch(e){} }   /* narrow screens: let the chart be wider than the screen (swipe sideways) so every label has room */ const na=S.noAnim; S.noAnim=!anim; try{ inst.setOption(c.build(box),true); }catch(e){} S.noAnim=na; S.cbox=null; };
+    if(!box.dataset.fit){ box.dataset.fit='1'; try{ const o0=c.build(box), ax=o0.xAxis, n=ax&&ax.data?ax.data.length:0; const need=c.minW||(n>8?n*38+100:0); if(body.clientWidth<need){ box.style.minWidth=need+'px'; inst.resize(); } }catch(e){} }   /* narrow screens: let the chart be wider than the screen (swipe sideways) so every label has room */ const na=S.noAnim; S.noAnim=!anim; try{ inst.setOption(c.build(box),true); }catch(e){} S.noAnim=na; S.cbox=null; };
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!box.isConnected) return; inst=echarts.init(box,null,{renderer:'canvas'}); box.__chart=inst; draw(true);
     let t0=0; ro2=new ResizeObserver(()=>{ clearTimeout(t0); t0=setTimeout(()=>{ if(inst){ inst.resize(); draw(false); } },120); }); ro2.observe(box); }));
 }
@@ -1093,6 +1103,85 @@ function buildTipGroups(site,P){
   return groups;
 }
 
+/* ================= OVERALL : all sites compared, one chart per model ================= */
+const SITE_COL=['#1B6FC8','#FF6A00','#1B8A3A','#8E44AD','#C0392B','#0B8CA5','#B8860B','#D6336C','#795548','#5C6B8A','#6BA80F','#4C51C6'];
+const siteColor=s=>SITE_COL[Math.max(0,S.M.sites.indexOf(s))%SITE_COL.length];   // a site keeps its colour when others are switched off
+/* the only three KPIs shown in Overall. "from" = the matching tab of a single site */
+const OV_KPI=[
+  {id:'all-prod',from:'e-prod',tab:'Productivity',sec:'exc',key:'prod',equip:'Excavator',title:'Excavation Productivity',yName:'Cum / Hr',unit:'Cum/Hr',dec:0},
+  {id:'all-wh',from:'e-wh',tab:'Working Hours',sec:'exc',key:'wh',equip:'Excavator',title:'Excavation Working Hours',yName:'Hrs / Day',unit:'hrs/day',dec:1,fixMax:24},
+  {id:'all-twh',from:'t-wh',tab:'Working Hours',sec:'tip',key:'wh',equip:'Tipper',title:'Transportation Working Hours',yName:'Hrs / Day',unit:'hrs/day',dec:1,fixMax:24}
+];
+/* every unique model of a section, with the sites that run it ("EX-480" and "EX 480" count as one) */
+function ovModels(kind){ const map=new Map();
+  S.M.sites.forEach(s=>S.M.models(kind,s).forEach(m=>{ const k=nk(m); if(!map.has(k)) map.set(k,{name:m==='Overall'?'All models':m,list:[]}); map.get(k).list.push({site:s,model:m}); }));
+  return [...map.values()]; }
+function overallOption(o){
+  const T=tokens(),P=o.periods,n=P.length,R=o.rows,k=R.length,dec=o.dec,dark=S.theme==='dark';
+  const box=S.cbox, bw=(box&&box.clientWidth)||innerWidth, bh=(box&&box.clientHeight)||400, big=!!(box&&box.classList.contains('zoombox'));
+  // one line per site; the scale is zoomed to the data and targets so the sites separate
+  let top=null,low=null; R.forEach(r=>[...r.values,r.target].forEach(v=>{ if(v==null||(v===r.target&&!v)) return; if(top==null||v>top) top=v; if(low==null||v<low) low=v; }));
+  top=top||0; low=low||0;
+  const span=(top-low)||top*.2||1, a=roundAxis(span*1.3), min=Math.max(0,Math.floor((low-span*.15)/a.step)*a.step); let max=Math.ceil((top+span*.15)/a.step)*a.step;
+  if(o.fixMax&&max>o.fixMax) max=o.fixMax;
+  const ax={min:+min.toPrecision(12),max:+max.toPrecision(12),step:a.step};
+  const fmt=p=>p.value==null?'':num(p.value,dec);
+  const series=R.map(r=>({type:'line',name:r.name,data:r.values,symbol:'circle',symbolSize:8,connectNulls:false,
+      lineStyle:{width:3,color:r.color},itemStyle:{color:r.color,borderColor:'#fff',borderWidth:1},
+      label:{show:big||k<=4,position:'top',color:dark?lighten(r.color,.5):darken(r.color,.12),fontSize:10.5,fontWeight:700,fontFamily:FONT,formatter:fmt},
+      labelLayout:{hideOverlap:true},emphasis:{focus:'series',lineStyle:{width:5}}}));
+  // a dotted target line for every site, in the site's colour. Sites with the same target share one level, so their dashes take turns
+  const levels=new Map(); R.forEach((r,i)=>{ if(r.target){ if(!levels.has(r.target)) levels.set(r.target,[]); levels.get(r.target).push(i); } });
+  const gap=(ax.max-ax.min)*13/Math.max(60,bh-(big?110:90)); let lastLab=null;       // skip a value label that would sit on the previous one
+  [...levels.keys()].sort((x,y)=>x-y).forEach(v=>{ const ids=levels.get(v), m=ids.length, lab=lastLab==null||v-lastLab>=gap; if(lab) lastLab=v;
+    ids.forEach((i,j)=>{ const c=R[i].color, seg=7;
+      series[i].markLine={silent:true,symbol:'none',animation:false,
+        lineStyle:{color:c,width:2,type:m>1?[seg,(seg+3)*m-seg]:[seg,5],dashOffset:m>1?(seg+3)*j:0},
+        label:{show:lab&&j===0,position:'end',distance:4,formatter:num(v,o.tdec),color:m>1?T.text:(dark?lighten(c,.5):darken(c,.12)),fontSize:10.5,fontWeight:800,fontFamily:FONT},
+        data:[{yAxis:v}]}; }); });
+  const tt=ps=>{ const i=ps[0].dataIndex;
+    let h=`<div style="font-weight:800;font-family:Georgia,serif;margin-bottom:6px">${esc(P[i].long)}</div>`;
+    const live=R.filter(r=>r.values[i]!=null).sort((a,b)=>b.values[i]-a.values[i]); if(!live.length) return h+'No data';
+    live.forEach(r=>{ const v=r.values[i], d=r.target?(v-r.target)/r.target*100:null;
+      h+=`<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><i style="width:11px;height:11px;border-radius:50%;background:${r.color};display:inline-block"></i><span style="flex:1;min-width:80px">${esc(r.name)}</span><b>${num(v,dec)}</b>${d==null?'':`<span style="width:52px;text-align:right;color:${T.muted}">/ ${num(r.target,o.tdec)}</span><span style="width:56px;text-align:right;color:${d>=0?'#1B8A3A':'#C0392B'}">${sgn(d)}%</span>`}</div>`; });
+    if(live.some(r=>r.target)) h+=`<div style="margin-top:4px;font-size:11px;color:${T.muted}">value / target &middot; % against that site's own target</div>`;
+    return h; };
+  return Object.assign({
+    textStyle:{fontFamily:FONT},
+    grid:{left:58,right:levels.size?46:18,top:big?62:36,bottom:o.view==='year'?48:62},
+    legend:{show:big,top:0,left:8,type:'scroll',icon:'circle',itemWidth:12,itemHeight:12,data:R.map(r=>r.name),textStyle:{color:T.text,fontWeight:700,fontSize:12.5,fontFamily:FONT}},
+    tooltip:Object.assign(tipBase(T),{trigger:'axis',formatter:tt,axisPointer:{type:'line',lineStyle:{color:T.laser,width:2}}}),
+    xAxis:{type:'category',data:P.map(p=>p.ax),boundaryGap:true,axisLine:{lineStyle:{color:T.grid}},axisTick:{show:false},axisLabel:{color:T.muted,fontSize:o.view==='month'?11:12,lineHeight:15,interval:0,rotate:o.view==='month'&&n>10?(bw>=640?40:60):0}},
+    yAxis:{type:'value',min:ax.min||0,max:ax.max,interval:ax.step,name:bh<150?'':o.yName,nameLocation:'middle',nameGap:40,nameTextStyle:{color:T.muted,fontSize:12,fontWeight:700},axisLabel:{color:T.muted,fontSize:11.5},splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
+    series},animBase());
+}
+function buildOverallTabs(P){
+  const M=S.M,view=S.view;
+  return OV_KPI.filter(K=>M.sites.some(s=>M.models(K.sec,s).length)).map(K=>{ let ci=1;
+    const cards=ovModels(K.sec).map(g=>{
+      const rows=g.list.filter(x=>!S.siteOff.has(x.site)).map(x=>({name:SN(x.site),color:siteColor(x.site),values:aggModel(K.sec,x.site,x.model,K.key,P),target:K.equip?M.target(x.site,K.equip,x.model,K.key):null})).filter(r=>hasData(r.values));
+      if(!rows.length) return null;
+      const target=rows.every(r=>r.target&&r.target===rows[0].target)?rows[0].target:null;     // header pill only when all shown sites share one target
+      const table=simpleTable(P,rows.map(r=>({name:r.name,vals:r.values,dec:K.dec})));
+      if(rows.some(r=>r.target)) table.rows.push(['Target',...rows.map(r=>r.target?num(r.target,K.dec):null)]);
+      return chartCard({title:g.name,target,targetDec:K.dec,i:ci++,hasData:true,table,
+        minW:P.length*46+110,
+        extraInfo:'One line per site. A dotted line in the same colour is that site\u2019s target; sites with the same target share one multi-colour dotted line.',
+        build:()=>overallOption({periods:P,view,rows,yName:K.yName,dec:K.dec,tdec:K.dec,fixMax:K.fixMax})}); }).filter(Boolean);
+    if(!cards.length) cards.push(chartCard({title:'No data',i:1,hasData:false,table:{head:['Period'],rows:[]}}));
+    return {id:K.id,label:K.tab,sec:K.sec,all:true,group:{title:'Overall \u2013 '+K.title,sub:K.yName+'  \u00B7  one chart per '+(K.sec==='exc'?'excavator':'vehicle')+' model  \u00B7  all sites compared'+(K.sec==='exc'?'  \u00B7  dotted lines = targets':''),cards}};
+  });
+}
+/* site on / off buttons (same behaviour as the F.Y. buttons) */
+function sitePills(kind){
+  const list=S.M.sites.filter(s=>S.M.models(kind,s).length), on=list.filter(s=>!S.siteOff.has(s));
+  const redraw=()=>render({keepScroll:true,noTurn:true});
+  return el('div',{class:'sitebar',role:'group','aria-label':'Sites to compare'},el('span',{class:'lab'},'Sites'),
+    list.map(s=>{ const c=siteColor(s), off=S.siteOff.has(s);
+      return el('button',{type:'button',class:'fypill'+(off?' off':''),style:`background:linear-gradient(180deg,${lighten(c,.18)},${c})`,'aria-pressed':String(!off),title:'Show / hide '+SN(s),onclick:()=>{ if(off) S.siteOff.delete(s); else { if(on.length<=1){ toast('At least one site must stay visible','err',2200); return; } S.siteOff.add(s); } redraw(); }},SN(s)); }),
+    el('button',{type:'button',class:'sitebtn',disabled:on.length===list.length,onclick:()=>{ S.siteOff.clear(); redraw(); }},'Select all'));
+}
+
 /* ================= FY pills / hero / site card ================= */
 function fyPills(isStatic){ const M=S.M; if(isStatic) return el('div',{class:'fy static'},M.fyList.map(fy=>{ const p=fyPal(fy); return el('span',{class:'fypill static',style:`background:linear-gradient(180deg,${p.g[0]},${p.g[1]});${p.lt==='#fff'?'':'color:#0B2A5B;text-shadow:none'}`},fyTag(fy)); }));
   return el('div',{class:'fy'},M.fyList.map(fy=>{ const p=fyPal(fy); return el('button',{class:'fypill'+(S.hidden.has(fy)?' off':''),style:`background:linear-gradient(180deg,${p.g[0]},${p.g[1]});${p.lt==='#fff'?'':'color:#0B2A5B;text-shadow:none'}`,'aria-pressed':!S.hidden.has(fy),title:'Show / hide '+fyName(fy),onclick:()=>{ if(S.hidden.has(fy)) S.hidden.delete(fy); else { if(S.hidden.size>=M.fyList.length-1){toast('At least one financial year must stay visible','err',2200);return;} S.hidden.add(fy); } render({keepScroll:true,noTurn:true}); }},fyTag(fy)); })); }
@@ -1116,7 +1205,7 @@ function siteCardEl(site,turn){ const M=S.M,idx=M.sites.indexOf(site)+1; const e
 
 /* ================= main render ================= */
 function readHash(){ const h=new URLSearchParams(location.hash.slice(1)); return {site:h.get('site'),view:h.get('view'),theme:h.get('theme'),section:h.get('section'),kpi:h.get('kpi'),from:h.get('from'),to:h.get('to')}; }
-function writeHash(){ const h=new URLSearchParams(); if(S.site) h.set('site',S.site); h.set('view',S.view); h.set('section',S.section); if(S.tab) h.set('kpi',S.tab); if(S.from) h.set('from',S.from); if(S.to) h.set('to',S.to); if(S.theme==='dark') h.set('theme','dark'); try{ history.replaceState(null,'','#'+h.toString()); }catch(e){} }
+function writeHash(){ const h=new URLSearchParams(); if(S.site) h.set('site',isOv()?'Overall':S.site); h.set('view',S.view); h.set('section',S.section); if(S.tab) h.set('kpi',S.tab); if(S.from) h.set('from',S.from); if(S.to) h.set('to',S.to); if(S.theme==='dark') h.set('theme','dark'); try{ history.replaceState(null,'','#'+h.toString()); }catch(e){} }
 function emptyState(msg,retry){ const card=el('section',{class:'empty card3d tilt rise sweep','data-tilt':'3'},el('svg',{class:'mark',viewBox:'0 0 128 128',style:'width:84px;height:84px;margin:0 auto 10px;display:block',html:'<use href="#applogo"/>'}),el('h2',{},msg||'Upload your Excel to begin'),el('p',{class:'sub'},retry?'The dashboard could not reach its data source.':'Drop the Excavator / Tipper workbook and the dashboard builds itself - no backend editing needed.'),
   el('div',{class:'mrow',style:'justify-content:center'},retry?el('button',{class:'btn3d',onclick:()=>boot(true)},'Retry'):null,el('button',{class:'btn3d ibtn excel',onclick:openUpload,html:icon('excel')+' Upload Excel'}))); return card; }
 /* KPI tabs: every KPI is its own page, the app never scrolls. */
@@ -1125,6 +1214,7 @@ function stepsList(){ const out=[]; (S.tabs||[]).forEach(t=>{ const n=pageCount(
 function stepIdx(){ const st=stepsList(); const i=st.findIndex(x=>x.id===S.tab&&x.pg===S.pg); return {st,i:i<0?0:i}; }
 /* how many cards fit one page (rows x columns) without scrolling; extra cards become extra pages of the same KPI */
 function planFor(t,gw,gh){ const n=t.group.cards.length, view=S.view;
+  if(t.all){ const rows=Math.max(1,Math.min(n,Math.floor((gh+12)/(340+12)))); return {cols:1,rows,per:rows,pages:Math.ceil(n/rows)}; }   // full width: all sites need the room
   if(t.id==='e-brk'){ const cols=Math.max(1,Math.min(n,gw>=1100?3:gw>=700?2:1)); return {cols,rows:1,per:cols,pages:Math.ceil(n/cols)}; }
   const minH=220, gap=12, maxRows=Math.max(1,Math.floor((gh+gap)/(minH+gap))), maxCols=Math.max(1,Math.min(view==='month'?2:3,gw>=1100?3:gw>=640?2:1));
   let cols=maxCols; for(let c=1;c<=maxCols;c++){ if(Math.ceil(n/c)<=maxRows){ cols=c; break; } }
@@ -1142,21 +1232,27 @@ function updateBar(){ const {st,i}=stepIdx();
   const sc=$('#kTabs'),a=sc&&sc.querySelector('.ktab.on'); if(sc&&a) sc.scrollLeft=Math.max(0,a.offsetLeft-(sc.clientWidth-a.offsetWidth)/2);
   $$('.sitecard .sec').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec===S.section)); }
 /* measure the free page area once per mount: KPI grid size + whether Overview (hero + site card) fits together */
-function measureAll(page){ const pr=el('div',{class:'probe'},el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},'Wg'),el('div',{class:'sub'},'Wg'))),el('div',{class:'kgrid'}));
+function measureAll(page){
+  if(isOv()){ const pr0=el('div',{class:'probe'},el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},'Wg'),el('div',{class:'sub'},'Wg')),el('div',{class:'kfy'},fyPills())),sitePills('exc'),el('div',{class:'kgrid'}));
+    page.append(pr0); const g0=pr0.querySelector('.kgrid'); S.grid={w:g0.clientWidth,h:g0.clientHeight}; S.ovSplit=false; S.pageSize={w:page.clientWidth,h:page.clientHeight}; pr0.remove(); return; }
+  const pr=el('div',{class:'probe'},el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},'Wg'),el('div',{class:'sub'},'Wg'))),el('div',{class:'kgrid'}));
   const ov=el('div',{class:'ovp probe'}); const sc=siteCardEl(S.site,false); ov.append(heroEl(),sc); const pr2=ov; page.append(pr,pr2);
   const g=pr.querySelector('.kgrid'); S.grid={w:g.clientWidth,h:g.clientHeight}; S.ovSplit=ov.scrollHeight>ov.clientHeight+2; S.pageSize={w:page.clientWidth,h:page.clientHeight};
   pr.remove(); pr2.remove(); try{ nameRO.unobserve(sc.firstElementChild); }catch(e){} }
 function mountPage(dir){ const page=$('#kpage'); if(!page||!S.tabs) return;
+  const oldBar=page.querySelector('.sitebar'), barX=oldBar?oldBar.scrollLeft:0;
   unmountCharts(); page.innerHTML=''; measureAll(page);
   const t=S.tabs.find(x=>x.id===S.tab)||S.tabs[0]; S.tab=t.id; if(t.sec!=='ov') S.section=t.sec;
   const cls='kslide'+(dir&&FX()?' go-'+dir:'');
   if(t.id==='overview'){ const n=S.ovSplit?2:1; S.pg=Math.min(Math.max(0,S.pg),n-1); const ov=el('div',{class:'ovp '+cls}), turn=S.turn; S.turn=false;
     if(!S.ovSplit||S.pg===0) ov.append(heroEl()); if(!S.ovSplit||S.pg===1) ov.append(siteCardEl(S.site,turn)); page.append(ov); }
   else { const g=t.group, head=el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},g.title),el('div',{class:'sub'},g.sub)),g.legend||null,el('div',{class:'kfy'},fyPills()));
-    const grid=el('div',{class:'kgrid '+cls}); page.append(head,grid);
+    const grid=el('div',{class:'kgrid '+cls}), sb=t.all?sitePills(t.sec):null; page.append(head); if(sb) page.append(sb); page.append(grid); if(sb) sb.scrollLeft=barX;
     const pl=planFor(t,grid.clientWidth,grid.clientHeight); S.pg=Math.min(Math.max(0,S.pg),pl.pages-1);
     grid.style.setProperty('--cols',pl.cols); grid.style.setProperty('--rows',pl.rows);
     const cs=g.cards.slice(S.pg*pl.per,(S.pg+1)*pl.per); cs.forEach(c=>grid.append(c)); const rem=cs.length%pl.cols; if(pl.cols>1&&rem&&cs.length>1) cs[cs.length-1].style.gridColumn=`span ${pl.cols-rem+1}`; else cs.forEach(c=>c.style.gridColumn=''); }
+  /* a card that stays on screen through a re-layout (window resize, phone rotate) gets no new visibility event: draw it here */
+  requestAnimationFrame(()=>S.charts.forEach(c=>{ if(!c.inst&&c.box.isConnected&&c.box.clientWidth) initChart(c); }));
   updateBar(); writeHash(); }
 function pickTab(id){ if(id===S.tab&&S.pg===0) return; const {st,i}=stepIdx(), j=st.findIndex(x=>x.id===id&&x.pg===0); S.tab=id; S.pg=0; mountPage(j>i?'next':'prev'); }
 function goStep(d){ const {st,i}=stepIdx(), j=i+d; if(j<0||j>=st.length) return; S.tab=st[j].id; S.pg=st[j].pg; mountPage(d>0?'next':'prev'); }
@@ -1168,17 +1264,17 @@ function bindNav(){
 function render(opts){ opts=opts||{}; const M=S.M; disposeCharts(); const main=$('#main'); main.innerHTML='';
   S.noAnim=!!opts.noAnim;
   if(!M||!M.months.length||!M.sites.length){ S.tabs=null; main.append(emptyState()); updateDock(); return; }
-  if(!M.sites.includes(S.site)) S.site=M.sites[0];
-  const eM=M.models('exc',S.site),tM=M.models('tip',S.site), P=buildPeriods(S.view);
-  const tabs=[{id:'overview',label:'Overview',sec:'ov'}];
+  if(!isOv()&&!M.sites.includes(S.site)) S.site=M.sites[0];
+  const eM=isOv()?[]:M.models('exc',S.site),tM=isOv()?[]:M.models('tip',S.site), P=buildPeriods(S.view);
+  const tabs=isOv()?buildOverallTabs(P):[{id:'overview',label:'Overview',sec:'ov'}];
   if(eM.length) buildExcGroups(S.site,P).forEach(g=>tabs.push({id:g.id,label:g.tab,sec:'exc',group:g}));
   if(tM.length) buildTipGroups(S.site,P).forEach(g=>tabs.push({id:g.id,label:g.tab,sec:'tip',group:g}));
   S.tabs=tabs;
   if(S.tabSec){ const t=tabs.find(x=>x.sec===S.tabSec); if(t) S.tab=t.id; S.tabSec=null; }
-  if(!tabs.some(x=>x.id===S.tab)) S.tab='overview';
+  if(!tabs.some(x=>x.id===S.tab)) S.tab=tabs[0].id;
   if(!opts.keepScroll) S.pg=0;
   const lastFy=M.fyList[M.fyList.length-1];
-  main.append(barEl(),el('div',{class:'kpage',id:'kpage'}),el('div',{class:'foot kfoot'},el('span',{},`${fyTag(lastFy)}  ·  data covers the period up to ${MONL[+M.months[M.last].slice(5,7)-1]} only`),el('span',{},`Site ${pad2(M.sites.indexOf(S.site)+1)} of ${pad2(M.sites.length)}`)));
+  main.append(barEl(),el('div',{class:'kpage',id:'kpage'}),el('div',{class:'foot kfoot'},el('span',{},`${fyTag(lastFy)}  ·  data covers the period up to ${MONL[+M.months[M.last].slice(5,7)-1]} only`),el('span',{},isOv()?`Overall  ·  ${M.sites.filter(s=>!S.siteOff.has(s)).length} of ${M.sites.length} sites selected`:`Site ${pad2(M.sites.indexOf(S.site)+1)} of ${pad2(M.sites.length)}`)));
   S.turn=!opts.noTurn&&FX();
   updateDock(); syncDockH(); mountPage();
   if(opts.pulse) $$('.card',main).forEach(c=>c.classList.add('pulse'));
@@ -1189,18 +1285,24 @@ function render(opts){ opts=opts||{}; const M=S.M; disposeCharts(); const main=$
 /* ================= dock: site combo, view segmented control ================= */
 function fillRange(){ const f=S.from||1,t=S.to||12; $('#rFrom').value=String(f); $('#rTo').value=String(t); $('#rAll').disabled=(f===1&&t===12); }
 function setRange(f,t){ f=+f; t=+t; S.from=(f===1&&t===12)?null:f; S.to=(f===1&&t===12)?null:t; if(S.from==null&&S.to==null){} writeHash(); render({keepScroll:true,noTurn:true,noAnim:true}); }
-function updateDock(){ const M=S.M; if(!M||!M.sites.length) return; const mon=S.view==='month'; $('#range').hidden=!mon; $('#dock').classList.toggle('has-range',mon); document.body.classList.toggle('rng',mon); if(mon) fillRange(); const idx=M.sites.indexOf(S.site); $('#comboNo').textContent=pad2(idx+1); $('#comboNm').textContent=SN(S.site)||'-';
+function updateDock(){ const M=S.M; if(!M||!M.sites.length) return; const mon=S.view==='month'; $('#range').hidden=!mon; $('#dock').classList.toggle('has-range',mon); document.body.classList.toggle('rng',mon); if(mon) fillRange(); const idx=M.sites.indexOf(S.site); $('#comboNo').textContent=isOv()?'\u2211':pad2(idx+1); $('#comboNm').textContent=isOv()?'Overall':(SN(S.site)||'-');
   $$('#seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view)); positionThumb(); }
 function positionThumb(){ const b=$('#seg button[aria-selected=true]'),t=$('#segThumb'); if(!b) return; t.style.width=b.offsetWidth+'px'; t.style.transform=`translateX(${b.offsetLeft-5}px)`; }
 let comboItems=[],comboAct=0;
 function buildCombo(){ const M=S.M,q=nk($('#comboQ').value),ul=$('#comboList'); ul.innerHTML=''; comboItems=[];
+  if(!q||'overall'.startsWith(q)||'allsites'.startsWith(q)){ const li=el('li',{role:'option',id:'optAll','aria-selected':String(isOv()),'data-site':OV},el('span',{class:'no'},'\u2211'),el('span',{class:'nm'},'Overall'),el('span',{class:'badge tp'},'ALL SITES'));
+    li.addEventListener('click',()=>chooseSite(OV)); ul.append(li); comboItems.push(li); }
   M.sites.forEach((s,i)=>{ if(q&&!nk(s).includes(q)) return; const li=el('li',{role:'option',id:'opt'+i,'aria-selected':s===S.site,'data-site':s},el('span',{class:'no'},pad2(i+1)),el('span',{class:'nm'},SN(s)));
     li.addEventListener('click',()=>chooseSite(s)); ul.append(li); comboItems.push(li); });
   comboAct=Math.max(0,comboItems.findIndex(li=>li.dataset.site===S.site)); markAct(); }
 function markAct(){ comboItems.forEach((li,i)=>li.classList.toggle('act',i===comboAct)); const a=comboItems[comboAct]; if(a){ $('#comboQ').setAttribute('aria-activedescendant',a.id); a.scrollIntoView({block:'nearest'}); } }
 function openCombo(){ const c=$('#combo'); if(!S.M||!S.M.sites.length) return; c.classList.add('open'); $('#comboBtn').setAttribute('aria-expanded','true'); $('#comboQ').value=''; buildCombo(); setTimeout(()=>$('#comboQ').focus(),30); }
 function closeCombo(){ $('#combo').classList.remove('open'); $('#comboBtn').setAttribute('aria-expanded','false'); }
-function chooseSite(s){ closeCombo(); if(s===S.site) return; S.site=s; ls.set('ampl.site',s); S.hidden.clear(); render({}); }
+function chooseSite(s){ closeCombo(); if(s===S.site) return;
+  /* keep the same KPI open when moving between a site and Overall */
+  if(s===OV){ const K=OV_KPI.find(x=>x.from===S.tab); S.tab=K?K.id:'all-prod'; }
+  else if(isOv()){ const K=OV_KPI.find(x=>x.id===S.tab); S.tab=K?K.from:'overview'; }
+  S.site=s; ls.set('ampl.site',s); S.hidden.clear(); render({}); }
 function bindDock(){
   $('#comboBtn').addEventListener('click',()=>$('#combo').classList.contains('open')?closeCombo():openCombo());
   $('#comboQ').addEventListener('input',buildCombo);
@@ -1723,7 +1825,7 @@ async function boot(retry){
   try{ await waitFor(()=>window.echarts,20000); }catch(e){ toast('Chart library could not be loaded - check your connection','err',8000); }
   try{ await loadData(); }catch(e){ $('#main').innerHTML=''; $('#main').append(emptyState('Cannot reach the data source',true)); hideSplash(); toast(e.message||String(e),'err',7000); return; }
   const M=S.M; const v=H.view||ls.get('ampl.view'); if(['month','quarter','year'].includes(v)) S.view=v;
-  const site=(H.site&&M.sites.find(s=>nk(s)===nk(H.site)))||(ls.get('ampl.site')&&M.sites.find(s=>s===ls.get('ampl.site')))||M.sites[0]; S.site=site; if(H.kpi) S.tab=H.kpi; else if(H.section==='tip'||H.section==='exc') S.tabSec=H.section; { const f=+H.from,t=+H.to; if(f>=1&&f<=12&&t>=1&&t<=12&&!(f===1&&t===12)){ S.from=f; S.to=t; } }
+  const saved=ls.get('ampl.site'); const site=(H.site&&(nk(H.site)==='overall'?OV:M.sites.find(s=>nk(s)===nk(H.site))))||(saved===OV?OV:M.sites.find(s=>s===saved))||M.sites[0]; S.site=site; if(H.kpi) S.tab=H.kpi; else if(H.section==='tip'||H.section==='exc') S.tabSec=H.section; { const f=+H.from,t=+H.to; if(f>=1&&f<=12&&t>=1&&t<=12&&!(f===1&&t===12)){ S.from=f; S.to=t; } }
   buildCombo(); render({first:true}); updateDock();
   const wait=Math.max(0,(window.__FAST?0:1100)-(Date.now()-t0)); setTimeout(hideSplash,wait);
   if(!retry){ setInterval(poll,60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) poll(); }); }
