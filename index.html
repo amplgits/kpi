@@ -437,6 +437,19 @@ html{height:100%;scroll-behavior:auto}
 .zoomhead .tpill{align-self:center;margin-left:auto}
 .zoombody{flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .zoombox{height:100%;width:100%}
+.bdseg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.bdseg button{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.bdseg button[aria-pressed=true]{background:linear-gradient(180deg,#5AB0F0,#0F4C9A);color:#fff;border-color:transparent}
+.bdtbl{height:100%;width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card-solid)}
+.bdtbl table.dt th:first-child,.bdtbl table.dt td:first-child{position:sticky;left:0;background:var(--card-solid);z-index:2}
+.bdtbl table.dt thead th:first-child{z-index:3}
+.bdtbl table.dt tr.tot td{font-weight:800;border-top:2px solid var(--line)}
+.bdnote{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
+.plantb .lbl{font-size:13px}
+.gchips{display:flex;gap:6px;align-items:center;overflow-x:auto;flex:0 0 auto;padding:2px 2px 8px;scrollbar-width:thin}
+.gchips .gl{font-size:12px;font-weight:800;color:var(--muted);margin-right:2px}
+.gchip{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gchip[aria-pressed=true]{background:linear-gradient(180deg,#FFC21A,#FF6A00);color:#fff;border-color:transparent}
 @media(max-width:767px){.modal.zoom{width:100vw;height:100dvh;border-radius:0;padding:12px 10px}.modal-b:has(.modal.zoom){padding:0}}
 
 /* ================= Overall (all sites compared) : site on/off buttons ================= */
@@ -632,6 +645,16 @@ function demoPayload(){
     if(sp.t.length){ D.tip[s]={}; sp.t.forEach((m,mi)=>{ const o=D.tip[s][m]={wh:[],avail:[],util:[],trips:[]}; for(let i=0;i<n;i++){ o.wh.push(8+rnd()*4-i*.04+mi); o.avail.push(85+rnd()*8); o.util.push(55+rnd()*15); o.trips.push(3+rnd()*2);} });
       const ov=D.tip[s].Overall={wh:D.tip[s][sp.t[0]].wh.slice(),avail:[],util:[],trips:[],lead:Array.from({length:n},(_,i)=>1.6+rnd()*1.2+i*.01)}; ['dfObVB','dfObS','dfObV500','dfCoalVB','dfCoalV500','dfCoalS','dfCoalBodyV'].forEach(k=>{ ov[k]=Array.from({length:n},(_,i)=>sp.df.includes(k)?(k==='dfObS'?(i>n-4?20+rnd()*3:null):10+rnd()*8+i*.1+(k==='dfCoalBodyV'?9:0)):null); }); }
   }
+  { /* demo data for the BD + Maint + RM KPI (separate workbook): one entry per excavator (Plant No), hours and calendar days per month */
+    const MAPM={'EX-480':'EC480DL','EX-750':'EC750DL','EX-950':'EC950EL'}, bd={months:months.slice(),sites:{}}; let pn=1100;
+    for(const s in SPEC){ const o=bd.sites[s]={}; SPEC[s].e.forEach(m=>{ const pl=o[MAPM[m]]={}, np=2+Math.floor(rnd()*4);
+      const GR=['0-6K','6K-12K','12K-18K','18K-24K','24K-30K'];
+      for(let k=0;k<np;k++){ const h=[],d=[],gg=[], prof=.5+rnd()*1.6, g0=Math.floor(rnd()*3);
+        for(let i=0;i<n;i++){ if(rnd()<.06||(k===np-1&&i<6)){ h.push(null); d.push(null); gg.push(null); continue; }
+          let days=(.55+rnd()*.4)*30.4, hrs=days*prof*(.7+rnd()*.6); if(k===0&&i===n-5){ days=.2; hrs=24; }   /* one plant-month with almost no availability */
+          h.push(+hrs.toFixed(2)); d.push(+days.toFixed(2)); gg.push(GR[Math.min(4,g0+Math.floor(i/10))]); }
+        pl['EX-0'+(pn++)]={h,d,g:gg}; } }); }
+    D.bd=bd; }
   const targets=[]; [['ICML','EX-480',210],['ICML','EX-750',400],['Begunia','EX-480',238],['GEOCP','EX-480',230],['NKD','EX-480',224],['NKD','EX-750',400],['NKD','EX-950',480],['Benidih','EX-480',210],['RCML OB','EX-480',270],['RCML OB','EX-750',400],['RCML Coal','EX-480',265],['Tara','EX-480',180],['Tara','EX-750',330],['Tubed','EX-480',225],['Tubed','EX-750',400],['Tubed','EX-950',480],['TDMPL','EX-480',210]].forEach(r=>targets.push({site:r[0],equipment:'Excavator',model:r[1],metric:'Productivity (Cum/Hr)',target:r[2],active:true}));
   return {ok:true,version:'demo',generatedAt:new Date().toISOString(),data:D,targets,config:{aggregation:'SIMPLE_AVG',fyStartMonth:4,siteOrder:['ICML','Begunia','GEOCP','NKD','Benidih','RCML OB','RCML Coal','Tara','Tubed','TDMPL'],aliases:{},whTarget:21.5},warnings:[]};
 }
@@ -640,7 +663,8 @@ function demoPayload(){
 function buildModel(payload){
   const D=payload.data||{months:[],exc:{},tip:{},fy:{}}, cfg=payload.config||{}, fyStart=+cfg.fyStartMonth||4;
   const months=D.months||[];
-  const fyOf=months.map(ym=>{ if(D.fy&&D.fy[ym]) return D.fy[ym]; const y=+ym.slice(0,4),m=+ym.slice(5,7),s=m>=fyStart?y:y-1; return s+'-'+String(s+1).slice(2); });
+  const fyFor=ym=>{ if(D.fy&&D.fy[ym]) return D.fy[ym]; const y=+ym.slice(0,4),m=+ym.slice(5,7),s=m>=fyStart?y:y-1; return s+'-'+String(s+1).slice(2); };
+  const fyOf=months.map(fyFor);
   const fyList=[...new Set(fyOf)];
   const M={payload,D,cfg,months,fyOf,fyList,fyStart,agg:cfg.aggregation||'SIMPLE_AVG'};
   const ser=(kind,site,model,key)=>(D[kind]&&D[kind][site]&&D[kind][site][model]&&D[kind][site][model][key])||null;
@@ -653,9 +677,16 @@ function buildModel(payload){
   const lm=months[last]?+months[last].slice(5,7):0; M.upTo=lm?MON[lm-1]:''; M.partial=lm?lm!==(((fyStart+10)%12)+1):false;
   const all=new Set([...Object.keys(D.exc||{}),...Object.keys(D.tip||{})]);
   const byNk={}; all.forEach(s=>byNk[nk(s)]=s);
+  /* BD + Maint + RM workbook: its own month axis and site list (site names matched to the Excavator sheet names, ignoring case / spaces) */
+  M.bd=null; const bdRaw=D.bd&&D.bd.months&&D.bd.months.length&&D.bd.sites?D.bd:null;
+  if(bdRaw){ const sites={}; Object.keys(bdRaw.sites).forEach(s=>{ const disp=byNk[nk(s)]||s, o=sites[disp]||(sites[disp]={}); Object.keys(bdRaw.sites[s]).forEach(m=>{ o[m]=Object.assign(o[m]||{},bdRaw.sites[s][m]); }); });
+    const bm=bdRaw.months.slice(), bFy=bm.map(fyFor), bl=bm.length-1, lm2=+bm[bl].slice(5,7);
+    M.bd={months:bm,fyOf:bFy,fyList:[...new Set(bFy)],fyStart,last:bl,upTo:MON[lm2-1],partial:lm2!==(((fyStart+10)%12)+1),sites};
+    Object.keys(sites).forEach(s=>all.add(s)); M.fyList=[...new Set([...fyList,...M.bd.fyList])].sort(); }
+  M.bdModels=site=>M.bd&&M.bd.sites[site]?Object.keys(M.bd.sites[site]).sort():[];
   const order=(cfg.siteOrder||[]).map(s=>byNk[nk(s)]).filter(Boolean);
   const rest=[...all].filter(s=>!order.includes(s)).sort((a,b)=>a.localeCompare(b));
-  M.sites=[...new Set([...order,...rest])].filter(s=>M.models('exc',s).length||M.models('tip',s).length);
+  M.sites=[...new Set([...order,...rest])].filter(s=>M.models('exc',s).length||M.models('tip',s).length||M.bdModels(s).length);
   M.target=(site,equip,model,kind)=>{ const re=kind==='prod'?/product/i:/work|hour/i; let row=null;
     (payload.targets||[]).forEach(t=>{ if(nk(t.site)===nk(site)&&(!t.equipment||t.equipment===equip)&&nk(t.model)===nk(model)&&re.test(t.metric)) row=t; });
     if(row) return (row.active!==false&&row.target!=null&&row.target>0)?row.target:null;
@@ -664,8 +695,8 @@ function buildModel(payload){
 }
 const SN=x=>String(x==null?'':x).toUpperCase();   // site names are always shown in capitals
 function monthIn(m){ const a=S.from||1,b=S.to||12; return a<=b?(m>=a&&m<=b):(m>=a||m<=b); }   // calendar-month window, wraps (Nov to Feb)
-function buildPeriods(view){
-  const M=S.M, out=[]; const idxs=[]; for(let i=0;i<=M.last&&i<M.months.length;i++){ if(view==='month'&&!monthIn(+M.months[i].slice(5,7))) continue; idxs.push(i); }
+function buildPeriods(view,X){
+  const M=X||S.M, out=[]; const idxs=[]; for(let i=0;i<=M.last&&i<M.months.length;i++){ if(view==='month'&&!monthIn(+M.months[i].slice(5,7))) continue; idxs.push(i); }
   const mname=i=>MON[+M.months[i].slice(5,7)-1];
   if(view==='month'){ idxs.forEach(i=>{ const y=M.months[i].slice(2,4); const lab=mname(i)+'-'+y; out.push({key:M.months[i],ax:lab,long:mname(i)+' 20'+y,phrase:lab,fy:M.fyOf[i],idx:[i]}); }); }
   else if(view==='quarter'){ const map=new Map(); idxs.forEach(i=>{ const m=+M.months[i].slice(5,7); const q=Math.floor(((m-M.fyStart+12)%12)/3)+1; const k=M.fyOf[i]+'|'+q; if(!map.has(k)) map.set(k,{fy:M.fyOf[i],q,idx:[]}); map.get(k).idx.push(i); });
@@ -687,6 +718,21 @@ function alloc(vals,total){ const T=Math.round(total*100), s=vals.reduce((a,b)=>
 /* one row per period: 6 hour values (2 decimals, total exactly 24.00) with .p = 6 percentages (2 decimals, total exactly 100.00) */
 function breakup(site,model,periods){ const comps=BREAK.map(b=>aggModel('exc',site,model,b[0],periods));
   return periods.map((p,i)=>{ const raw=comps.map(c=>c[i]); if(raw[0]==null) return null; const v=raw.map(x=>Math.max(0,x||0)); if(!(v.reduce((a,b)=>a+b,0)>0)) return null; const h=alloc(v,24); h.p=alloc(v,100); return h; }); }
+/* ================= BD + Maint + RM hours per day (separate workbook) =================
+ * A period (month / quarter / F.Y.) is  SUM(BD+Maint+RM hours) / SUM(calendar days)  over its excavators and months.
+ * Hours and days are added up first and divided once - never an average of monthly figures. */
+const BD_MIN_DAYS=1;      // a ratio on less than one calendar day of availability is not meaningful: no point is drawn (hours and days stay visible in the tables)
+function bdAgg(site,model,P,plants,gs){   // gs: Set of HMR groups to count (null = all groups); a machine changes group as its hours grow, so the filter works on each excavator-month
+  const pl=S.M.bd.sites[site][model], ids=plants||Object.keys(pl);
+  return P.map(p=>{ let h=0,d=0; const ex=new Set();
+    for(const i of p.idx) for(const id of ids){ const x=pl[id]; if(!x) continue; const hv=x.h[i], dv=x.d[i]; if(hv==null&&dv==null) continue; if(gs&&!gs.has((x.g&&x.g[i])||'')) continue; ex.add(id); h+=hv||0; d+=dv||0; }
+    if(!ex.size) return {h:null,d:null,n:0,r:null};
+    return {h,d,n:ex.size,r:d>=BD_MIN_DAYS?h/d:null}; }); }
+const grpNum=g=>{ const m=String(g).match(/\d+(\.\d+)?/); return m?+m[0]:-1; };
+function bdGroupList(site,model){ const pl=S.M.bd.sites[site][model], set=new Set(); Object.keys(pl).forEach(id=>{ const x=pl[id]; x.h.forEach((v,i)=>{ if(v!=null||x.d[i]!=null) set.add((x.g&&x.g[i])||''); }); });
+  return [...set].sort((a,b)=>(a===''?1e9:grpNum(a))-(b===''?1e9:grpNum(b))||String(a).localeCompare(String(b))); }
+function bdSel(site,model,avail){ const a=(S.bdGrp||(S.bdGrp={}))[site+'|'+model]||[], ok=a.filter(g=>avail.includes(g)); return ok.length&&ok.length<avail.length?new Set(ok):null; }
+const BD_INFO=()=>`Per period: total BD + Maint + RM hours (Running Maint. + Maint + B.D. in Operation) of every excavator of this model, divided by their total calendar days (Avl. hrs in operation / 24). Quarters and financial years add up hours and days first and divide once \u2013 never an average of monthly values. A period with less than ${BD_MIN_DAYS} calendar day of availability is left blank. Group chips: only excavator-months in the chosen HMR group(s) are counted (a machine moves to a higher group as its hours grow).`;
 /* ================= colour + chart helpers ================= */
 function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 const hexA=(h,a)=>{const[r,g,b]=hex2rgb(h);return`rgba(${r},${g},${b},${a})`};
@@ -749,7 +795,8 @@ function lineOption(o){
   }
   const tt=(ps)=>{ const i=ps[0].dataIndex,p=P[i]; let h=`<div style="font-weight:800;font-family:Georgia,serif;margin-bottom:6px;color:${T.text}">${esc(p.long)}</div>`;
     if(!multi){ const v=o.values[i]; const pal=fyPal(p.fy); h+=`<div style="display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,${pal.g[0]},${pal.g[1]});display:inline-block"></i><b style="font-size:17px">${v==null?'No data':num(v,dec)}</b><span style="color:${T.muted}">${esc(o.unit||'')}</span></div>`;
-      if(o.target&&v!=null){ const d=(v-o.target)/o.target*100; h+=`<div style="margin-top:5px;color:${T.muted}">Target ${num(o.target,dec)} &middot; <b style="color:${d>=0?'#1B8A3A':'#C0392B'}">${sgn(d)}%</b></div>`; } }
+      if(o.target&&v!=null){ const d=(v-o.target)/o.target*100; h+=`<div style="margin-top:5px;color:${T.muted}">Target ${num(o.target,dec)} &middot; <b style="color:${d>=0?'#1B8A3A':'#C0392B'}">${sgn(d)}%</b></div>`; }
+      if(o.extraTip) h+=o.extraTip(i,T); }
     else ps.filter(q=>q.value!=null&&String(q.seriesName).indexOf('__gloss')!==0).forEach(q=>{ h+=`<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><i style="width:11px;height:11px;border-radius:50%;background:${o.multi.find(s=>s.name===q.seriesName).color};display:inline-block"></i><span style="flex:1">${esc(q.seriesName)}</span><b>${num(q.value,dec)}</b></div>`; });
     return h; };
   const opt=Object.assign({
@@ -764,6 +811,66 @@ function lineOption(o){
   return opt;
 }
 
+/* ================= plant-wise lines (BD + Maint + RM hrs/day per excavator) ================= */
+function plantOption(o){
+  const T=tokens(),P=o.periods,n=P.length,view=o.view,dec=o.dec==null?2:o.dec, mon=view==='month'&&n>10, wide=innerWidth>=640;
+  let ymax=0; o.series.forEach(s=>s.values.forEach(v=>{ if(v!=null&&v>ymax) ymax=v; }));
+  const ax=roundAxis((ymax||1)*1.12);
+  const series=o.series.map(s=>({type:'line',name:s.name,data:s.values,connectNulls:false,symbol:s.total?'none':'circle',symbolSize:9,z:s.total?2:3,
+    lineStyle:{width:s.total?4:2.6,type:s.total?[8,6]:'solid',color:s.color,cap:'round',join:'round'},itemStyle:{color:s.color,borderColor:'#fff',borderWidth:1.2},
+    emphasis:{focus:'series',lineStyle:{width:4.6},itemStyle:{borderWidth:2}}}));
+  const tt=ps=>{ const i=ps[0].dataIndex,p=P[i]; let h=`<div style="font-weight:800;font-family:Georgia,serif;margin-bottom:6px;color:${T.text}">${esc(p.long)}</div>`;
+    const live=ps.filter(q=>q.value!=null).sort((a,b)=>b.value-a.value);
+    if(!live.length) h+=`<div style="color:${T.muted}">No excavator has a ratio in this period</div>`;
+    live.forEach(q=>{ const s=o.series[q.seriesIndex], hh=s.h[i], dd=s.d[i]; h+=`<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><i style="width:11px;height:11px;border-radius:50%;background:${s.color};display:inline-block"></i><span style="flex:1">${esc(s.name)}</span><b>${num(q.value,dec)}</b><span style="color:${T.muted};font-size:11.5px;min-width:112px;text-align:right">${num(hh,1)} h / ${num(dd,1)} d</span></div>`; });
+    return h; };
+  return Object.assign({textStyle:{fontFamily:FONT},
+    grid:{left:64,right:26,top:64,bottom:view==='month'?58:52,containLabel:false},
+    legend:{type:'scroll',top:0,left:'center',icon:'circle',itemWidth:12,itemHeight:12,itemGap:14,textStyle:{color:T.text,fontWeight:700,fontSize:12.5,fontFamily:FONT},pageTextStyle:{color:T.muted},pageIconColor:T.text,data:o.series.map(s=>s.name)},
+    tooltip:Object.assign(tipBase(T),{trigger:'axis',formatter:tt,axisPointer:{type:'line',snap:true,lineStyle:{width:2,color:T.laser}}}),
+    xAxis:{type:'category',data:P.map(p=>p.ax),boundaryGap:true,axisLine:{lineStyle:{color:T.grid}},axisTick:{show:false},axisLabel:{color:T.muted,fontSize:view==='month'?11:12,lineHeight:15,interval:0,hideOverlap:false,rotate:view==='month'&&n>10?(wide?40:60):0}},
+    yAxis:{type:'value',min:0,max:ax.max,interval:ax.step,name:o.yName,nameLocation:'middle',nameGap:46,nameTextStyle:{color:T.muted,fontSize:12,fontWeight:700},axisLabel:{color:T.muted,fontSize:11.5},splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
+    series},animBase());
+}
+/* pop-up: every excavator (Plant No.) of one model at one site - chart + tables of hrs/day, hours and calendar days */
+function openPlants(site,model,BP,view,gs){
+  hideTip(); const pl=S.M.bd.sites[site][model];
+  const per=Object.keys(pl).sort().map(id=>({id,a:bdAgg(site,model,BP,[id],gs)})).filter(x=>x.a.some(y=>y.n));
+  const tot=bdAgg(site,model,BP,null,gs), T=tokens();
+  const series=[{name:'All excavators',color:T.text,total:true,values:tot.map(x=>x.r),h:tot.map(x=>x.h),d:tot.map(x=>x.d)}]
+    .concat(per.map((x,k)=>({name:x.id,color:SITE_COL[k%SITE_COL.length],values:x.a.map(y=>y.r),h:x.a.map(y=>y.h),d:x.a.map(y=>y.d)})));
+  const box=el('div',{class:'zoombox'}), tbox=el('div',{class:'bdtbl',style:'display:none'}), body=el('div',{class:'zoombody'},box,tbox);
+  const cell=(k,x)=>k==='r'?(x.r==null?null:num(x.r,2)):k==='h'?(x.h==null?null:num(x.h,1)):(x.d==null?null:num(x.d,1));
+  const table=k=>{ const rows=per.map(x=>[x.id,...x.a.map(y=>cell(k,y))]); rows.push(['All excavators',...tot.map(y=>cell(k,y))]);
+    return el('table',{class:'dt'},el('thead',{},el('tr',{},el('th',{},'Plant No.'),BP.map(p=>el('th',{},p.long)))),el('tbody',{},rows.map((r,i)=>el('tr',{class:i===rows.length-1?'tot':''},r.map(v=>el('td',{},v==null?'-':v)))))); };
+  const MODES=[['chart','Chart'],['r','Hrs / Day'],['h','BD+Maint+RM Hrs'],['d','Cal Days']]; let mode='chart', inst=null, ro2=null;
+  const seg=el('div',{class:'bdseg',role:'tablist','aria-label':'View'},MODES.map(m=>el('button',{type:'button','data-m':m[0],'aria-pressed':String(m[0]==='chart'),onclick:()=>setMode(m[0])},m[1])));
+  const note=el('div',{class:'bdnote'},`Hrs / Day = BD + Maint + RM hours \u00F7 calendar days of the period (quarter and F.Y. = total hours \u00F7 total days). The dashed line is the whole model. A period with less than ${BD_MIN_DAYS} calendar day of availability is left blank \u2013 see the Hours and Cal Days tables.`);
+  const m=openModal(el('div',{class:'zoomwrap'},el('div',{class:'zoomhead'},el('h3',{},model+' \u2013 excavator-wise'),el('div',{class:'sub'},`${SN(site)}  \u00B7  BD + Maint + RM Hr. / Day  \u00B7  ${per.length} excavator${per.length===1?'':'s'}${gs?'  \u00B7  Group '+[...gs].map(g=>g||'none').join(', '):''}`)),seg,body,note),
+    {label:'Excavator-wise BD + Maint + RM hours per day: '+model,onClose:()=>{ if(ro2) ro2.disconnect(); if(inst){ try{ inst.dispose(); }catch(e){} inst=null; } S.cbox=null; }});
+  m.classList.add('zoom');
+  const draw=anim=>{ if(!inst) return; S.cbox=box; const na=S.noAnim; S.noAnim=!anim; try{ inst.setOption(plantOption({periods:BP,view,series,yName:'BD + Maint + RM Hr. / Day',dec:2}),true); }catch(e){} S.noAnim=na; S.cbox=null; };
+  function setMode(k){ mode=k; $$('button',seg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));
+    if(k==='chart'){ tbox.style.display='none'; box.style.display=''; if(inst){ inst.resize(); draw(false); } }
+    else { box.style.display='none'; tbox.style.display=''; tbox.replaceChildren(table(k)); } }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!box.isConnected) return; const need=BP.length>8?BP.length*42+110:0; if(body.clientWidth<need) box.style.minWidth=need+'px';
+    inst=echarts.init(box,null,{renderer:'canvas'}); box.__chart=inst; draw(true);
+    let t0=0; ro2=new ResizeObserver(()=>{ clearTimeout(t0); t0=setTimeout(()=>{ if(inst&&mode==='chart'){ inst.resize(); draw(false); } },120); }); ro2.observe(box); }));
+}
+function buildBdGroup(site){
+  const M=S.M,view=S.view,BP=buildPeriods(view,M.bd); let ci=2;
+  const cards=M.bdModels(site).map(model=>{
+    const avail=bdGroupList(site,model), gs=bdSel(site,model,avail), a=bdAgg(site,model,BP,null,gs), vals=a.map(x=>x.r);
+    const chip=(label,on,fn)=>el('button',{type:'button',class:'gchip','aria-pressed':String(on),onclick:e=>{ e.stopPropagation(); fn(); }},label);
+    const setG=fn=>{ const k=site+'|'+model, cur=new Set((S.bdGrp||(S.bdGrp={}))[k]||[]); fn(cur); S.bdGrp[k]=[...cur]; render({keepScroll:true,noTurn:true,noAnim:true}); };
+    const filterEl=avail.length>1?el('div',{class:'gchips',role:'group','aria-label':'HMR group filter for '+model},el('span',{class:'gl'},'Group'),
+      chip('All',!gs,()=>setG(c=>c.clear())),avail.map(g=>chip(g||'No group',!!gs&&gs.has(g),()=>setG(c=>{ if(c.has(g)) c.delete(g); else c.add(g); })))):null;
+    const table=simpleTable(BP,[{name:'Excavators',vals:a.map(x=>x.n||null),dec:0},{name:'BD+Maint+RM (hrs)',vals:a.map(x=>x.h),dec:1},{name:'Cal days',vals:a.map(x=>x.d),dec:1},{name:'Hrs / Day',vals:vals,dec:2}]);
+    const pb=el('button',{type:'button',class:'ibtn ghost sm plantb','aria-label':'Excavator-wise detail for '+model,title:'Excavator-wise (Plant No.) detail',html:icon('excavator')+'<span class="lbl">Plants</span>',onclick:e=>{ e.stopPropagation(); openPlants(site,model,BP,view,gs); }});
+    return chartCard({title:model,i:ci++,hasData:hasData(vals),table,info:BD_INFO(),filterEl,actions:hasData(a.map(x=>x.h))?[pb]:null,
+      build:()=>lineOption({periods:BP,view,values:vals,yName:'BD + Maint + RM Hr. / Day',dec:2,unit:'hrs/day',extraTip:(i,T)=>a[i].n?`<div style="margin-top:5px;color:${T.muted}">${num(a[i].h,1)} hrs \u00F7 ${num(a[i].d,1)} cal days &middot; ${a[i].n} excavator${a[i].n>1?'s':''}</div>`:''})}); });
+  return {id:'e-bd',tab:'BD + Maint',title:`${SN(site)} \u2013 BD + Maint + RM Hours per Day`,sub:'Hrs / Day  \u00B7  one chart per excavator model  \u00B7  quarter & F.Y. = total hours \u00F7 total calendar days  \u00B7  "Plants" = each excavator',cards,remarks:null};
+}
 /* ================= 24-hour breakup (100 % stacked horizontal bars) ================= */
 function breakupOption(o){
   const T=tokens(),P=o.periods,view=o.view,bh=(S.cbox&&S.cbox.clientHeight)||440,rowH=(bh-40)/Math.max(1,P.length),bw=Math.max(4,Math.min(Math.floor(rowH*.7),view==='month'?16:view==='quarter'?26:36));
@@ -850,14 +957,14 @@ function chartCard(c){
   const box=el('div',{class:'chartbox',style:c.height?`height:${c.height}px`:''});
   const hasAny=c.hasData!==false;
   const infoB=el('button',{class:'ibtn ghost sm','aria-label':'How this is calculated',html:icon('info')});
-  const tipTxt=INFO_CALC()+(c.extraInfo?' '+c.extraInfo:'');
+  const tipTxt=c.info||(INFO_CALC()+(c.extraInfo?' '+c.extraInfo:''));
   infoB.addEventListener('mouseenter',()=>showTip(infoB,tipTxt)); infoB.addEventListener('focus',()=>showTip(infoB,tipTxt)); infoB.addEventListener('mouseleave',hideTip); infoB.addEventListener('blur',hideTip);
   infoB.addEventListener('click',e=>{e.stopPropagation();showTip(infoB,tipTxt);setTimeout(hideTip,6000)});
   const flipB=el('button',{class:'ibtn ghost sm','aria-label':'Show data table',title:'Data',html:icon('table')});
   const zoomB=el('button',{class:'ibtn ghost sm zoomb','aria-label':'Enlarge chart',title:'Enlarge',html:icon('zoom'),onclick:e=>{ e.stopPropagation(); openZoom(c); }});
-  const head=el('div',{class:'card-h'},el('h3',{},c.title),c.target?el('span',{class:'tpill',html:`<i></i>Target ${esc(num(c.target,c.targetDec==null?0:c.targetDec))}`}):null,hasAny?zoomB:null,infoB,flipB);
+  const head=el('div',{class:'card-h'},el('h3',{},c.title),c.target?el('span',{class:'tpill',html:`<i></i>Target ${esc(num(c.target,c.targetDec==null?0:c.targetDec))}`}):null,c.actions||null,hasAny?zoomB:null,infoB,flipB);
   const holder=c.scroll?el('div',{class:'scrollbox'},box):box;
-  const front=el('div',{class:'face front'},head,holder);
+  const front=el('div',{class:'face front'},head,c.filterEl||null,holder);
   const tbl=c.table;
   const copyB=el('button',{class:'ibtn ghost sm','aria-label':'Copy as CSV',title:'Copy CSV',html:icon('copy'),onclick:async()=>{ const ok=await copyText(csvOf(tbl)); toast(ok?'Copied as CSV':'Copy failed',ok?'ok':'err',1800); }});
   const backB=el('button',{class:'ibtn ghost sm','aria-label':'Back to chart',html:icon('chart')});
@@ -1026,7 +1133,7 @@ function siteCardEl(site,turn){ const M=S.M,idx=M.sites.indexOf(site)+1; const e
   const card=el('section',{class:'sitecard card3d tilt rise sweep'+(turn?' turn':''),'data-tilt':'2.4',style:'--i:1'},
     el('div',{},el('div',{class:'eyebrow'},`SITE ${pad2(idx)} OF ${pad2(M.sites.length)}`),el('h2',{class:'sitename'},SN(site)),el('div',{class:'sub'},`Equipment-model performance  ·  ${fyName(M.fyList[0])} to ${fyTag(M.fyList[M.fyList.length-1])}`)),
     el('div',{class:'secs',role:'tablist','aria-label':'Equipment section'},
-      mk('exc',eM,'ex','excavator','EXCAVATION','Productivity · Working Hours · 24-Hour Breakup · HSD per Cum · Powder Factor','excavator model'),
+      mk('exc',eM,'ex','excavator','EXCAVATION','Productivity · Working Hours · 24-Hour Breakup · HSD per Cum · Powder Factor'+(M.bdModels(site).length?' · BD + Maint':''),'excavator model'),
       mk('tip',tM,'tp','truck','TRANSPORTATION','Working Hours · Dumper Factor · KMPL · Lead','vehicle model')));
   const left=card.firstElementChild; nameRO.observe(left); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ const h=left.querySelector('.sitename'); if(h) fitName(h); }); return card; }
 
@@ -1095,6 +1202,7 @@ function render(opts){ opts=opts||{}; const M=S.M; disposeCharts(); const main=$
   const eM=isOv()?[]:M.models('exc',S.site),tM=isOv()?[]:M.models('tip',S.site), P=buildPeriods(S.view);
   const tabs=isOv()?buildOverallTabs(P):[{id:'overview',label:'Overview',sec:'ov'}];
   if(eM.length) buildExcGroups(S.site,P).forEach(g=>tabs.push({id:g.id,label:g.tab,sec:'exc',group:g}));
+  if(!isOv()&&M.bdModels(S.site).length){ const g=buildBdGroup(S.site); tabs.push({id:g.id,label:g.tab,sec:'exc',group:g}); }
   if(tM.length) buildTipGroups(S.site,P).forEach(g=>tabs.push({id:g.id,label:g.tab,sec:'tip',group:g}));
   S.tabs=tabs;
   if(S.tabSec){ const t=tabs.find(x=>x.sec===S.tabSec); if(t) S.tab=t.id; S.tabSec=null; }
