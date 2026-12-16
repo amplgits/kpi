@@ -221,30 +221,15 @@ table.dt thead th{position:sticky;top:0;background:var(--card-solid);z-index:1}
 @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .modal h2{font-size:28px;margin-bottom:4px}
 .xbtn{position:absolute;right:14px;top:14px}
-.drop{margin:16px 0;padding:34px 18px;text-align:center;border-radius:22px;border:2px dashed var(--sky);background:linear-gradient(160deg,rgba(90,176,240,.10),rgba(255,194,26,.08));transition:transform .3s,box-shadow .3s,background .3s;cursor:pointer;position:relative;overflow:hidden}
-.drop.over{transform:scale(1.02) perspective(800px) rotateX(4deg);box-shadow:0 0 0 6px rgba(90,176,240,.25),0 0 60px rgba(90,176,240,.55);background:radial-gradient(circle at 50% 50%,rgba(90,176,240,.35),transparent 70%)}
-.drop .big{font-family:var(--serif);font-size:22px;color:var(--head);font-weight:700}
-.drop svg.i{width:44px;height:44px;color:var(--royal);animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
 .step{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--chip);font-size:12.5px;font-weight:800;color:var(--muted);transition:all .3s}
 .step.on{background:var(--btn);color:#fff;box-shadow:0 3px 0 var(--btn-edge)}
 .step.done{background:linear-gradient(180deg,#52C779,#1B8A3A);color:#fff}
-.rep{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
-.rep div{padding:10px 12px;border-radius:14px;background:var(--chip);font-size:13px}
-.rep b{display:block;font-family:var(--serif);font-size:22px;color:var(--head)}
 .note{padding:10px 14px;border-radius:14px;font-size:13.5px;margin:8px 0;background:var(--chip)}
 .note.warn{background:rgba(255,194,26,.18)}.note.bad{background:rgba(229,72,77,.14)}.note.good{background:rgba(27,138,58,.14)}
-.diff{max-height:190px;overflow:auto;font-size:13px;border-radius:14px;border:1px solid var(--line);padding:8px 12px}
-.diff div{padding:3px 0;border-bottom:1px dashed var(--line)}
-.ring{--p:0;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--orange) calc(var(--p)*1%),var(--chip) 0);font-weight:800;transition:--p .3s}
-.ring::before{content:attr(data-t);display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--card-solid);font-size:15px}
 .mrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .mrow label{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--chip);font-weight:700;cursor:pointer}
 input.txt,select.txt{height:40px;padding:0 10px;border-radius:11px;border:1px solid var(--line);background:var(--card-solid);color:var(--ink);font:inherit;min-width:0;width:100%}
-.ttab{width:100%;border-collapse:collapse;font-size:13.5px}
-.ttab th{text-align:left;padding:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.ttab td{padding:4px}
 .splash{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:linear-gradient(135deg,#F4F8FC,#E6EEF8 55%,#FCFAF4);transition:opacity .7s,transform .7s}
 [data-theme=dark] .splash{background:linear-gradient(135deg,#050D20,#0B2A5B)}
 .splash.hide{opacity:0;transform:scale(1.15);pointer-events:none}
@@ -292,7 +277,6 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 .card3d{transform:perspective(1300px) rotateX(var(--rx,var(--grx,0deg))) rotateY(var(--ry,var(--gry,0deg))) translateZ(0)}
 
 [data-theme=dark] .card3d.sweep::after{background:linear-gradient(105deg,transparent 38%,rgba(160,205,255,.16) 50%,transparent 62%)}
-.ttab select.txt{min-width:170px}.ttab input.txt{min-width:84px}
 html,body{overflow-x:clip;max-width:100%}
 @media (max-width:767px){
   .topbar .brand{flex:1 1 auto;min-width:0}.brand-t{min-width:0}.brand-t b{font-size:15px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -329,7 +313,6 @@ html,body{overflow-x:clip;max-width:100%}
 /* site names: bold capitals everywhere */
 .combo-btn .nm,.combo-list li .nm,.sitename{text-transform:uppercase;font-weight:800;letter-spacing:.02em}
 .combo-list li .nm{font-weight:800}
-.ttab td:first-child input{text-transform:uppercase;font-weight:800}
 
 .sitecard>div:first-child{min-width:0}
 .sitename{display:block;max-width:100%}
@@ -456,6 +439,14 @@ html{height:100%;scroll-behavior:auto}
 .zoombox{height:100%;width:100%}
 @media(max-width:767px){.modal.zoom{width:100vw;height:100dvh;border-radius:0;padding:12px 10px}.modal-b:has(.modal.zoom){padding:0}}
 
+/* ================= Overall (all sites compared) : site on/off buttons ================= */
+.sitebar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 4px 8px;padding:2px 0}
+.sitebar .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.sitebar .fypill{flex:0 0 auto;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sitebar .sitebtn{flex:0 0 auto;height:30px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-solid);color:var(--head);font-weight:800;font-size:12.5px;box-shadow:var(--shadow-s)}
+.sitebar .sitebtn:disabled{opacity:.45;cursor:default}
+@media (max-width:767px){.sitebar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:6px;margin-bottom:4px}.sitebar::-webkit-scrollbar{display:none}.sitebar .lab{display:none}}
+
 </style>
 </head>
 <body>
@@ -534,8 +525,6 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6ImLPAlR1PhEl
   <div class="spacer"></div>
   <div class="sync" id="sync" aria-live="polite"><i></i><span id="syncTxt">Connecting...</span></div>
   <div class="actions">
-    <button class="ibtn ghost" id="btnTargets" title="Edit targets" aria-label="Edit targets"><svg class="i"><use href="#i-target"/></svg><span class="lbl">Targets</span></button>
-    <button class="ibtn excel" id="btnUpload" title="Upload Excel" aria-label="Upload Excel"><svg class="i"><use href="#i-excel"/></svg><span class="lbl">Upload Excel</span></button>
     <button class="ibtn warm" id="btnInstall" title="Install as an app" aria-label="Install app" hidden><svg class="i"><use href="#i-install"/></svg><span class="lbl">Install App</span></button>
     <button class="ibtn bg-btn" id="btnBg" title="Live wallpaper" aria-label="Choose live wallpaper"><svg class="i"><use href="#i-mine"/></svg></button>
     <button class="ibtn theme-btn" id="btnTheme" title="Light / dark" aria-label="Toggle light and dark mode"><svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg></button>
@@ -568,159 +557,6 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6ImLPAlR1PhEl
 <div id="tip" role="tooltip"></div>
 
 <script>
-/* ===== APARSE: shared workbook-grid parser (identical copy lives in Code.gs and index.html) ===== */
-var APARSE = (function () {
-  var SITE_ALIASES = {
-    icml: 'ICML', begunia: 'Begunia', geocp: 'GEOCP', nkd: 'NKD', benidih: 'Benidih',
-    rcmlob: 'RCML OB', rcmlcoal: 'RCML Coal', tara: 'Tara', tubed: 'Tubed', tdmpl: 'TDMPL'
-  };
-  // normalised label -> canonical metric key
-  var EXC_METRICS = {
-    productivitycumhrs: 'prod', workinghrsday: 'wh', workinghourday: 'wh',
-    undermainteday: 'maint', undermaintenday: 'maint', undermaintenanceday: 'maint',
-    allowableidlehrday: 'idleA', allowableidlehrsday: 'idleA',
-    nonallowableidlehrsday: 'idleN', nonallowableidlehrday: 'idleN',
-    susphrsday: 'susp', suspendedhrsday: 'susp', blastingday: 'blast',
-    availabityin: 'avail', availabilityin: 'avail', utilizationin: 'util',
-    triphr: 'trips', hsdhr: 'hsdHr', hsdcum: 'hsdCum', powerfactor: 'pf', powderfactor: 'pf'
-  };
-  var TIP_METRICS = {
-    workinghourday: 'wh', workinghrsday: 'wh', availabilityin: 'avail', availabityin: 'avail',
-    utilizationin: 'util', triphr: 'trips',
-    insituobvb: 'dfObVB', insituobs: 'dfObS', insituobv500: 'dfObV500',
-    coalvb: 'dfCoalVB', coalv500: 'dfCoalV500', coals: 'dfCoalS', coalbodyv: 'dfCoalBodyV',
-    fmxv460: 'kmFmx460', bharatbenz: 'kmBharatBenz', fmxv500: 'kmFmx500', sanytipper: 'kmSany', lead: 'lead', leadkm: 'lead'
-  };
-  var SKIP_LABELS = { dumperfactor: 1, kmpl: 1 }; // section headers without values
-
-  function nk(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function isNum(v) { return typeof v === 'number' && isFinite(v); }
-
-  // Returns 'YYYY-MM' for dates given as ISO string, Excel serial or Date; else null
-  function toYM(v) {
-    if (v == null || v === '') return null;
-    if (v instanceof Date) return v.getFullYear() + '-' + pad2(v.getMonth() + 1);
-    if (typeof v === 'number') {
-      if (v > 20000 && v < 80000) { var d = new Date(Math.round((v - 25569) * 86400000)); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1); }
-      return null;
-    }
-    if (typeof v === 'string') { var m = v.match(/^(\d{4})-(\d{2})(-\d{2})?/); if (m) return m[1] + '-' + m[2]; }
-    return null;
-  }
-
-  function canonSite(raw, aliases) {
-    var t = String(raw == null ? '' : raw).trim();
-    var k = nk(t);
-    if (aliases && aliases[k]) return aliases[k];
-    if (SITE_ALIASES[k]) return SITE_ALIASES[k];
-    return t;
-  }
-  function normAliases(map) { // accept {"BEGUNIA":"Begunia"} -> {begunia:"Begunia"}
-    var out = {}; if (!map) return out;
-    for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) out[nk(k)] = String(map[k]).trim();
-    return out;
-  }
-  function metricKey(kind, label) {
-    var k = nk(label); var map = kind === 'exc' ? EXC_METRICS : TIP_METRICS;
-    if (SKIP_LABELS[k]) return { skip: true };
-    if (/^fy\d{4}/.test(k)) return { fy: true };
-    if (map[k]) return { key: map[k] };
-    return { key: 'x_' + k, unknown: true };
-  }
-
-  // Locate header & column map. Returns layout or null.
-  function layoutOf(grid, kind, aliases) {
-    var L = { siteRow: -1, modelRow: -1, cols: [], width: 0, blocks: [], errors: [] };
-    if (!grid || !grid.length) { L.errors.push('Sheet is empty'); return L; }
-    var r, c;
-    for (r = 0; r < Math.min(grid.length, 15); r++) { if (grid[r] && nk(grid[r][1]) === 'site') { L.siteRow = r; break; } }
-    if (L.siteRow < 0) { L.errors.push('Header row with "Site" in column B was not found'); return L; }
-    L.modelRow = L.siteRow + 1;
-    if (!grid[L.modelRow] || nk(grid[L.modelRow][1]) !== 'model') { L.errors.push('Row below "Site" must start with "Model" in column B'); return L; }
-    var width = 0; for (r = 0; r < grid.length; r++) if (grid[r] && grid[r].length > width) width = grid[r].length;
-    L.width = width;
-    var cur = null;
-    for (c = 2; c < width; c++) {
-      var s = grid[L.siteRow][c]; if (s != null && String(s).trim() !== '') cur = canonSite(s, aliases);
-      var m = grid[L.modelRow][c];
-      if (m == null || String(m).trim() === '' || !cur) continue;
-      L.cols.push({ c: c, site: cur, model: String(m).trim() });
-    }
-    if (!L.cols.length) L.errors.push('No site/model columns found');
-    // blocks: consecutive rows sharing the same YYYY-MM in column A
-    var curB = null;
-    for (r = L.modelRow + 1; r < grid.length; r++) {
-      var ym = grid[r] ? toYM(grid[r][0]) : null;
-      if (!ym) { continue; }
-      if (!curB || curB.ym !== ym || curB.closed) { curB = { ym: ym, start: r, end: r, rows: [] }; L.blocks.push(curB); }
-      curB.end = r;
-      var lab = grid[r][1];
-      var mk = (lab == null || String(lab).trim() === '') ? { blank: true } : metricKey(kind, lab);
-      curB.rows.push({ r: r, label: lab == null ? '' : String(lab).trim(), mk: mk });
-    }
-    return L;
-  }
-
-  // Parse one sheet grid -> sparse structure
-  function parseGrid(grid, kind, aliases) {
-    var res = { kind: kind, ok: false, errors: [], warnings: [], months: [], data: {}, labels: {}, fy: {}, unknownLabels: [], sites: [], colCount: 0, blockCount: 0, pctFixed: 0 };
-    var L = layoutOf(grid, kind, aliases);
-    if (L.errors.length) { res.errors = L.errors.slice(); return res; }
-    var monthSet = {}, sites = {}, i, b, rr, col;
-    res.colCount = L.cols.length; res.blockCount = L.blocks.length;
-    for (i = 0; i < L.cols.length; i++) sites[L.cols[i].site] = 1;
-    res.sites = Object.keys(sites);
-    for (b = 0; b < L.blocks.length; b++) {
-      var blk = L.blocks[b]; monthSet[blk.ym] = 1;
-      for (rr = 0; rr < blk.rows.length; rr++) {
-        var row = blk.rows[rr], mk = row.mk;
-        if (mk.blank || mk.skip) continue;
-        if (mk.fy) { var fm = row.label.match(/(\d{4})\s*[-–]\s*(\d{2,4})/); if (fm) res.fy[blk.ym] = fm[1] + '-' + String(fm[2]).slice(-2); continue; }
-        if (mk.unknown && res.unknownLabels.indexOf(row.label) < 0) { res.unknownLabels.push(row.label); res.labels[mk.key] = row.label; }
-        for (i = 0; i < L.cols.length; i++) {
-          col = L.cols[i];
-          var v = grid[row.r][col.c];
-          if (!isNum(v)) continue;
-          if ((mk.key === 'avail' || mk.key === 'util') && Math.abs(v) <= 1.5) { v = v * 100; res.pctFixed++; }
-          var S = res.data[col.site] || (res.data[col.site] = {});
-          var Mo = S[col.model] || (S[col.model] = {});
-          var K = Mo[mk.key] || (Mo[mk.key] = {});
-          K[blk.ym] = v;
-        }
-      }
-    }
-    res.months = Object.keys(monthSet).sort();
-    if (!res.months.length) res.errors.push('No month blocks found (a date in column A is required on every row)');
-    res.ok = res.errors.length === 0;
-    return res;
-  }
-
-  // Combine parsed sheets into a dense dataset aligned on a shared month axis
-  function buildDataset(pe, pt) {
-    var mset = {}, k;
-    [pe, pt].forEach(function (p) { if (p && p.months) p.months.forEach(function (m) { mset[m] = 1; }); });
-    var months = Object.keys(mset).sort();
-    var ds = { months: months, fy: {}, exc: {}, tip: {}, labels: { exc: {}, tip: {} } };
-    function dense(p, out, lab) {
-      if (!p || !p.ok) return;
-      for (k in p.fy) ds.fy[k] = p.fy[k];
-      for (k in p.labels) lab[k] = p.labels[k];
-      for (var s in p.data) for (var m in p.data[s]) for (var key in p.data[s][m]) {
-        var sp = p.data[s][m][key]; var arr = [];
-        for (var i = 0; i < months.length; i++) { var v = sp[months[i]]; arr.push(v == null ? null : Math.round(v * 1e6) / 1e6); }
-        ((out[s] || (out[s] = {}))[m] || (out[s][m] = {}))[key] = arr;
-      }
-    }
-    dense(pe, ds.exc, ds.labels.exc); dense(pt, ds.tip, ds.labels.tip);
-    return ds;
-  }
-
-  return { nk: nk, toYM: toYM, canonSite: canonSite, normAliases: normAliases, metricKey: metricKey, layoutOf: layoutOf, parseGrid: parseGrid, buildDataset: buildDataset, SITE_ALIASES: SITE_ALIASES };
-})();
-
-</script>
-<script>
 (function(){
 'use strict';
 /* ================= helpers ================= */
@@ -732,15 +568,17 @@ const icon=(id,cls)=>`<svg class="i ${cls||''}" aria-hidden="true"><use href="#i
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const pad2=n=>(n<10?'0':'')+n;
 const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
-const nk=APARSE.nk;
+const nk=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const num=(v,d)=>v==null||!isFinite(v)?'-':Number(v).toFixed(d);
 const sgn=(x,d=1)=>(x>=0?'+':'')+x.toFixed(d);
 const prefersReduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= state ================= */
 const S={payload:null,M:null,site:null,view:'year',section:'exc',theme:'light',hidden:new Set(),from:null,to:null,reduce:false,
-  demo:!APPS_SCRIPT_URL,version:null,offline:false,usingSnapshot:false,charts:[],loaded:false,lastSync:null,fxLow:false};
+  siteOff:new Set(),demo:!APPS_SCRIPT_URL,version:null,offline:false,usingSnapshot:false,charts:[],loaded:false,lastSync:null,fxLow:false};
 window.__AMPL=S; // exposed for debugging / tests
+const OV='__overall__';                 // S.site has this value when "Overall" is picked in the Site drop-down
+const isOv=()=>S.site===OV;
 const FX=()=>!(S.reduce||document.body.classList.contains('reduce'));
 
 /* ================= toasts, tooltips, ripple ================= */
@@ -768,8 +606,7 @@ function tokens(){ const d=S.theme==='dark'; return {text:d?'#E6EEF8':'#1B2B48',
 /* ================= data layer ================= */
 async function fetchJSON(url,opts,ms){ const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),ms||30000); try{ const r=await fetch(url,Object.assign({signal:ctl.signal,redirect:'follow'},opts||{})); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); } finally{ clearTimeout(t); } }
 const api={
-  get:(action,extra)=>fetchJSON(APPS_SCRIPT_URL+(APPS_SCRIPT_URL.includes('?')?'&':'?')+'action='+action+(extra||'')+'&t='+Date.now()),
-  post:(body)=>fetchJSON(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)},120000)
+  get:(action,extra)=>fetchJSON(APPS_SCRIPT_URL+(APPS_SCRIPT_URL.includes('?')?'&':'?')+'action='+action+(extra||'')+'&t='+Date.now())
 };
 function saveSnapshot(p){ try{ ls.set('ampl.snapshot',JSON.stringify(p)); }catch(e){} }
 function loadSnapshot(){ try{ const s=ls.get('ampl.snapshot'); return s?JSON.parse(s):null; }catch(e){ return null; } }
@@ -1039,7 +876,7 @@ function openZoom(c){
   const m=openModal(el('div',{class:'zoomwrap'},el('div',{class:'zoomhead'},el('h3',{},c.title),sub?el('div',{class:'sub'},sub):null,c.target?el('span',{class:'tpill',html:`<i></i>Target ${esc(num(c.target,c.targetDec==null?0:c.targetDec))}`}):null),body),{label:'Enlarged chart: '+c.title,onClose:()=>{ if(ro2) ro2.disconnect(); if(inst){ try{ inst.dispose(); }catch(e){} inst=null; } S.cbox=null; }});
   m.classList.add('zoom');
   const draw=(anim)=>{ if(!inst) return; S.cbox=box;
-    if(!box.dataset.fit){ box.dataset.fit='1'; try{ const o0=c.build(box), ax=o0.xAxis, n=ax&&ax.data?ax.data.length:0; if(n>8&&body.clientWidth<n*38+100){ box.style.minWidth=(n*38+100)+'px'; inst.resize(); } }catch(e){} }   /* narrow screens: let the chart be wider than the screen (swipe sideways) so every label has room */ const na=S.noAnim; S.noAnim=!anim; try{ inst.setOption(c.build(box),true); }catch(e){} S.noAnim=na; S.cbox=null; };
+    if(!box.dataset.fit){ box.dataset.fit='1'; try{ const o0=c.build(box), ax=o0.xAxis, n=ax&&ax.data?ax.data.length:0; const need=c.minW||(n>8?n*38+100:0); if(body.clientWidth<need){ box.style.minWidth=need+'px'; inst.resize(); } }catch(e){} }   /* narrow screens: let the chart be wider than the screen (swipe sideways) so every label has room */ const na=S.noAnim; S.noAnim=!anim; try{ inst.setOption(c.build(box),true); }catch(e){} S.noAnim=na; S.cbox=null; };
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(!box.isConnected) return; inst=echarts.init(box,null,{renderer:'canvas'}); box.__chart=inst; draw(true);
     let t0=0; ro2=new ResizeObserver(()=>{ clearTimeout(t0); t0=setTimeout(()=>{ if(inst){ inst.resize(); draw(false); } },120); }); ro2.observe(box); }));
 }
@@ -1093,6 +930,85 @@ function buildTipGroups(site,P){
   return groups;
 }
 
+/* ================= OVERALL : all sites compared, one chart per model ================= */
+const SITE_COL=['#1B6FC8','#FF6A00','#1B8A3A','#8E44AD','#C0392B','#0B8CA5','#B8860B','#D6336C','#795548','#5C6B8A','#6BA80F','#4C51C6'];
+const siteColor=s=>SITE_COL[Math.max(0,S.M.sites.indexOf(s))%SITE_COL.length];   // a site keeps its colour when others are switched off
+/* the only three KPIs shown in Overall. "from" = the matching tab of a single site */
+const OV_KPI=[
+  {id:'all-prod',from:'e-prod',tab:'Productivity',sec:'exc',key:'prod',equip:'Excavator',title:'Excavation Productivity',yName:'Cum / Hr',unit:'Cum/Hr',dec:0},
+  {id:'all-wh',from:'e-wh',tab:'Working Hours',sec:'exc',key:'wh',equip:'Excavator',title:'Excavation Working Hours',yName:'Hrs / Day',unit:'hrs/day',dec:1,fixMax:24},
+  {id:'all-twh',from:'t-wh',tab:'Working Hours',sec:'tip',key:'wh',equip:'Tipper',title:'Transportation Working Hours',yName:'Hrs / Day',unit:'hrs/day',dec:1,fixMax:24}
+];
+/* every unique model of a section, with the sites that run it ("EX-480" and "EX 480" count as one) */
+function ovModels(kind){ const map=new Map();
+  S.M.sites.forEach(s=>S.M.models(kind,s).forEach(m=>{ const k=nk(m); if(!map.has(k)) map.set(k,{name:m==='Overall'?'All models':m,list:[]}); map.get(k).list.push({site:s,model:m}); }));
+  return [...map.values()]; }
+function overallOption(o){
+  const T=tokens(),P=o.periods,n=P.length,R=o.rows,k=R.length,dec=o.dec,dark=S.theme==='dark';
+  const box=S.cbox, bw=(box&&box.clientWidth)||innerWidth, bh=(box&&box.clientHeight)||400, big=!!(box&&box.classList.contains('zoombox'));
+  // one line per site; the scale is zoomed to the data and targets so the sites separate
+  let top=null,low=null; R.forEach(r=>[...r.values,r.target].forEach(v=>{ if(v==null||(v===r.target&&!v)) return; if(top==null||v>top) top=v; if(low==null||v<low) low=v; }));
+  top=top||0; low=low||0;
+  const span=(top-low)||top*.2||1, a=roundAxis(span*1.3), min=Math.max(0,Math.floor((low-span*.15)/a.step)*a.step); let max=Math.ceil((top+span*.15)/a.step)*a.step;
+  if(o.fixMax&&max>o.fixMax) max=o.fixMax;
+  const ax={min:+min.toPrecision(12),max:+max.toPrecision(12),step:a.step};
+  const fmt=p=>p.value==null?'':num(p.value,dec);
+  const series=R.map(r=>({type:'line',name:r.name,data:r.values,symbol:'circle',symbolSize:8,connectNulls:false,
+      lineStyle:{width:3,color:r.color},itemStyle:{color:r.color,borderColor:'#fff',borderWidth:1},
+      label:{show:big||k<=4,position:'top',color:dark?lighten(r.color,.5):darken(r.color,.12),fontSize:10.5,fontWeight:700,fontFamily:FONT,formatter:fmt},
+      labelLayout:{hideOverlap:true},emphasis:{focus:'series',lineStyle:{width:5}}}));
+  // a dotted target line for every site, in the site's colour. Sites with the same target share one level, so their dashes take turns
+  const levels=new Map(); R.forEach((r,i)=>{ if(r.target){ if(!levels.has(r.target)) levels.set(r.target,[]); levels.get(r.target).push(i); } });
+  const gap=(ax.max-ax.min)*13/Math.max(60,bh-(big?110:90)); let lastLab=null;       // skip a value label that would sit on the previous one
+  [...levels.keys()].sort((x,y)=>x-y).forEach(v=>{ const ids=levels.get(v), m=ids.length, lab=lastLab==null||v-lastLab>=gap; if(lab) lastLab=v;
+    ids.forEach((i,j)=>{ const c=R[i].color, seg=7;
+      series[i].markLine={silent:true,symbol:'none',animation:false,
+        lineStyle:{color:c,width:2,type:m>1?[seg,(seg+3)*m-seg]:[seg,5],dashOffset:m>1?(seg+3)*j:0},
+        label:{show:lab&&j===0,position:'end',distance:4,formatter:num(v,o.tdec),color:m>1?T.text:(dark?lighten(c,.5):darken(c,.12)),fontSize:10.5,fontWeight:800,fontFamily:FONT},
+        data:[{yAxis:v}]}; }); });
+  const tt=ps=>{ const i=ps[0].dataIndex;
+    let h=`<div style="font-weight:800;font-family:Georgia,serif;margin-bottom:6px">${esc(P[i].long)}</div>`;
+    const live=R.filter(r=>r.values[i]!=null).sort((a,b)=>b.values[i]-a.values[i]); if(!live.length) return h+'No data';
+    live.forEach(r=>{ const v=r.values[i], d=r.target?(v-r.target)/r.target*100:null;
+      h+=`<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><i style="width:11px;height:11px;border-radius:50%;background:${r.color};display:inline-block"></i><span style="flex:1;min-width:80px">${esc(r.name)}</span><b>${num(v,dec)}</b>${d==null?'':`<span style="width:52px;text-align:right;color:${T.muted}">/ ${num(r.target,o.tdec)}</span><span style="width:56px;text-align:right;color:${d>=0?'#1B8A3A':'#C0392B'}">${sgn(d)}%</span>`}</div>`; });
+    if(live.some(r=>r.target)) h+=`<div style="margin-top:4px;font-size:11px;color:${T.muted}">value / target &middot; % against that site's own target</div>`;
+    return h; };
+  return Object.assign({
+    textStyle:{fontFamily:FONT},
+    grid:{left:58,right:levels.size?46:18,top:big?62:36,bottom:o.view==='year'?48:62},
+    legend:{show:big,top:0,left:8,type:'scroll',icon:'circle',itemWidth:12,itemHeight:12,data:R.map(r=>r.name),textStyle:{color:T.text,fontWeight:700,fontSize:12.5,fontFamily:FONT}},
+    tooltip:Object.assign(tipBase(T),{trigger:'axis',formatter:tt,axisPointer:{type:'line',lineStyle:{color:T.laser,width:2}}}),
+    xAxis:{type:'category',data:P.map(p=>p.ax),boundaryGap:true,axisLine:{lineStyle:{color:T.grid}},axisTick:{show:false},axisLabel:{color:T.muted,fontSize:o.view==='month'?11:12,lineHeight:15,interval:0,rotate:o.view==='month'&&n>10?(bw>=640?40:60):0}},
+    yAxis:{type:'value',min:ax.min||0,max:ax.max,interval:ax.step,name:bh<150?'':o.yName,nameLocation:'middle',nameGap:40,nameTextStyle:{color:T.muted,fontSize:12,fontWeight:700},axisLabel:{color:T.muted,fontSize:11.5},splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
+    series},animBase());
+}
+function buildOverallTabs(P){
+  const M=S.M,view=S.view;
+  return OV_KPI.filter(K=>M.sites.some(s=>M.models(K.sec,s).length)).map(K=>{ let ci=1;
+    const cards=ovModels(K.sec).map(g=>{
+      const rows=g.list.filter(x=>!S.siteOff.has(x.site)).map(x=>({name:SN(x.site),color:siteColor(x.site),values:aggModel(K.sec,x.site,x.model,K.key,P),target:K.equip?M.target(x.site,K.equip,x.model,K.key):null})).filter(r=>hasData(r.values));
+      if(!rows.length) return null;
+      const target=rows.every(r=>r.target&&r.target===rows[0].target)?rows[0].target:null;     // header pill only when all shown sites share one target
+      const table=simpleTable(P,rows.map(r=>({name:r.name,vals:r.values,dec:K.dec})));
+      if(rows.some(r=>r.target)) table.rows.push(['Target',...rows.map(r=>r.target?num(r.target,K.dec):null)]);
+      return chartCard({title:g.name,target,targetDec:K.dec,i:ci++,hasData:true,table,
+        minW:P.length*46+110,
+        extraInfo:'One line per site. A dotted line in the same colour is that site\u2019s target; sites with the same target share one multi-colour dotted line.',
+        build:()=>overallOption({periods:P,view,rows,yName:K.yName,dec:K.dec,tdec:K.dec,fixMax:K.fixMax})}); }).filter(Boolean);
+    if(!cards.length) cards.push(chartCard({title:'No data',i:1,hasData:false,table:{head:['Period'],rows:[]}}));
+    return {id:K.id,label:K.tab,sec:K.sec,all:true,group:{title:'Overall \u2013 '+K.title,sub:K.yName+'  \u00B7  one chart per '+(K.sec==='exc'?'excavator':'vehicle')+' model  \u00B7  all sites compared'+(K.sec==='exc'?'  \u00B7  dotted lines = targets':''),cards}};
+  });
+}
+/* site on / off buttons (same behaviour as the F.Y. buttons) */
+function sitePills(kind){
+  const list=S.M.sites.filter(s=>S.M.models(kind,s).length), on=list.filter(s=>!S.siteOff.has(s));
+  const redraw=()=>render({keepScroll:true,noTurn:true});
+  return el('div',{class:'sitebar',role:'group','aria-label':'Sites to compare'},el('span',{class:'lab'},'Sites'),
+    list.map(s=>{ const c=siteColor(s), off=S.siteOff.has(s);
+      return el('button',{type:'button',class:'fypill'+(off?' off':''),style:`background:linear-gradient(180deg,${lighten(c,.18)},${c})`,'aria-pressed':String(!off),title:'Show / hide '+SN(s),onclick:()=>{ if(off) S.siteOff.delete(s); else { if(on.length<=1){ toast('At least one site must stay visible','err',2200); return; } S.siteOff.add(s); } redraw(); }},SN(s)); }),
+    el('button',{type:'button',class:'sitebtn',disabled:on.length===list.length,onclick:()=>{ S.siteOff.clear(); redraw(); }},'Select all'));
+}
+
 /* ================= FY pills / hero / site card ================= */
 function fyPills(isStatic){ const M=S.M; if(isStatic) return el('div',{class:'fy static'},M.fyList.map(fy=>{ const p=fyPal(fy); return el('span',{class:'fypill static',style:`background:linear-gradient(180deg,${p.g[0]},${p.g[1]});${p.lt==='#fff'?'':'color:#0B2A5B;text-shadow:none'}`},fyTag(fy)); }));
   return el('div',{class:'fy'},M.fyList.map(fy=>{ const p=fyPal(fy); return el('button',{class:'fypill'+(S.hidden.has(fy)?' off':''),style:`background:linear-gradient(180deg,${p.g[0]},${p.g[1]});${p.lt==='#fff'?'':'color:#0B2A5B;text-shadow:none'}`,'aria-pressed':!S.hidden.has(fy),title:'Show / hide '+fyName(fy),onclick:()=>{ if(S.hidden.has(fy)) S.hidden.delete(fy); else { if(S.hidden.size>=M.fyList.length-1){toast('At least one financial year must stay visible','err',2200);return;} S.hidden.add(fy); } render({keepScroll:true,noTurn:true}); }},fyTag(fy)); })); }
@@ -1116,15 +1032,16 @@ function siteCardEl(site,turn){ const M=S.M,idx=M.sites.indexOf(site)+1; const e
 
 /* ================= main render ================= */
 function readHash(){ const h=new URLSearchParams(location.hash.slice(1)); return {site:h.get('site'),view:h.get('view'),theme:h.get('theme'),section:h.get('section'),kpi:h.get('kpi'),from:h.get('from'),to:h.get('to')}; }
-function writeHash(){ const h=new URLSearchParams(); if(S.site) h.set('site',S.site); h.set('view',S.view); h.set('section',S.section); if(S.tab) h.set('kpi',S.tab); if(S.from) h.set('from',S.from); if(S.to) h.set('to',S.to); if(S.theme==='dark') h.set('theme','dark'); try{ history.replaceState(null,'','#'+h.toString()); }catch(e){} }
-function emptyState(msg,retry){ const card=el('section',{class:'empty card3d tilt rise sweep','data-tilt':'3'},el('svg',{class:'mark',viewBox:'0 0 128 128',style:'width:84px;height:84px;margin:0 auto 10px;display:block',html:'<use href="#applogo"/>'}),el('h2',{},msg||'Upload your Excel to begin'),el('p',{class:'sub'},retry?'The dashboard could not reach its data source.':'Drop the Excavator / Tipper workbook and the dashboard builds itself - no backend editing needed.'),
-  el('div',{class:'mrow',style:'justify-content:center'},retry?el('button',{class:'btn3d',onclick:()=>boot(true)},'Retry'):null,el('button',{class:'btn3d ibtn excel',onclick:openUpload,html:icon('excel')+' Upload Excel'}))); return card; }
+function writeHash(){ const h=new URLSearchParams(); if(S.site) h.set('site',isOv()?'Overall':S.site); h.set('view',S.view); h.set('section',S.section); if(S.tab) h.set('kpi',S.tab); if(S.from) h.set('from',S.from); if(S.to) h.set('to',S.to); if(S.theme==='dark') h.set('theme','dark'); try{ history.replaceState(null,'','#'+h.toString()); }catch(e){} }
+function emptyState(msg,retry){ const card=el('section',{class:'empty card3d tilt rise sweep','data-tilt':'3'},el('svg',{class:'mark',viewBox:'0 0 128 128',style:'width:84px;height:84px;margin:0 auto 10px;display:block',html:'<use href="#applogo"/>'}),el('h2',{},msg||'No data yet'),el('p',{class:'sub'},retry?'The dashboard could not reach its data source.':'Open the Google Sheet and choose AMPL Hub > Upload Excel to load the workbook. The dashboard updates by itself.'),
+  el('div',{class:'mrow',style:'justify-content:center'},retry?el('button',{class:'btn3d',onclick:()=>boot(true)},'Retry'):null)); return card; }
 /* KPI tabs: every KPI is its own page, the app never scrolls. */
 function pageCount(t){ if(t.id==='overview') return S.ovSplit?2:1; const g=S.grid; if(!g||!g.w) return 1; return planFor(t,g.w,g.h).pages; }
 function stepsList(){ const out=[]; (S.tabs||[]).forEach(t=>{ const n=pageCount(t); for(let p=0;p<n;p++) out.push({id:t.id,pg:p}); }); return out; }
 function stepIdx(){ const st=stepsList(); const i=st.findIndex(x=>x.id===S.tab&&x.pg===S.pg); return {st,i:i<0?0:i}; }
 /* how many cards fit one page (rows x columns) without scrolling; extra cards become extra pages of the same KPI */
 function planFor(t,gw,gh){ const n=t.group.cards.length, view=S.view;
+  if(t.all){ const rows=Math.max(1,Math.min(n,Math.floor((gh+12)/(340+12)))); return {cols:1,rows,per:rows,pages:Math.ceil(n/rows)}; }   // full width: all sites need the room
   if(t.id==='e-brk'){ const cols=Math.max(1,Math.min(n,gw>=1100?3:gw>=700?2:1)); return {cols,rows:1,per:cols,pages:Math.ceil(n/cols)}; }
   const minH=220, gap=12, maxRows=Math.max(1,Math.floor((gh+gap)/(minH+gap))), maxCols=Math.max(1,Math.min(view==='month'?2:3,gw>=1100?3:gw>=640?2:1));
   let cols=maxCols; for(let c=1;c<=maxCols;c++){ if(Math.ceil(n/c)<=maxRows){ cols=c; break; } }
@@ -1142,21 +1059,27 @@ function updateBar(){ const {st,i}=stepIdx();
   const sc=$('#kTabs'),a=sc&&sc.querySelector('.ktab.on'); if(sc&&a) sc.scrollLeft=Math.max(0,a.offsetLeft-(sc.clientWidth-a.offsetWidth)/2);
   $$('.sitecard .sec').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec===S.section)); }
 /* measure the free page area once per mount: KPI grid size + whether Overview (hero + site card) fits together */
-function measureAll(page){ const pr=el('div',{class:'probe'},el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},'Wg'),el('div',{class:'sub'},'Wg'))),el('div',{class:'kgrid'}));
+function measureAll(page){
+  if(isOv()){ const pr0=el('div',{class:'probe'},el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},'Wg'),el('div',{class:'sub'},'Wg')),el('div',{class:'kfy'},fyPills())),sitePills('exc'),el('div',{class:'kgrid'}));
+    page.append(pr0); const g0=pr0.querySelector('.kgrid'); S.grid={w:g0.clientWidth,h:g0.clientHeight}; S.ovSplit=false; S.pageSize={w:page.clientWidth,h:page.clientHeight}; pr0.remove(); return; }
+  const pr=el('div',{class:'probe'},el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},'Wg'),el('div',{class:'sub'},'Wg'))),el('div',{class:'kgrid'}));
   const ov=el('div',{class:'ovp probe'}); const sc=siteCardEl(S.site,false); ov.append(heroEl(),sc); const pr2=ov; page.append(pr,pr2);
   const g=pr.querySelector('.kgrid'); S.grid={w:g.clientWidth,h:g.clientHeight}; S.ovSplit=ov.scrollHeight>ov.clientHeight+2; S.pageSize={w:page.clientWidth,h:page.clientHeight};
   pr.remove(); pr2.remove(); try{ nameRO.unobserve(sc.firstElementChild); }catch(e){} }
 function mountPage(dir){ const page=$('#kpage'); if(!page||!S.tabs) return;
+  const oldBar=page.querySelector('.sitebar'), barX=oldBar?oldBar.scrollLeft:0;
   unmountCharts(); page.innerHTML=''; measureAll(page);
   const t=S.tabs.find(x=>x.id===S.tab)||S.tabs[0]; S.tab=t.id; if(t.sec!=='ov') S.section=t.sec;
   const cls='kslide'+(dir&&FX()?' go-'+dir:'');
   if(t.id==='overview'){ const n=S.ovSplit?2:1; S.pg=Math.min(Math.max(0,S.pg),n-1); const ov=el('div',{class:'ovp '+cls}), turn=S.turn; S.turn=false;
     if(!S.ovSplit||S.pg===0) ov.append(heroEl()); if(!S.ovSplit||S.pg===1) ov.append(siteCardEl(S.site,turn)); page.append(ov); }
   else { const g=t.group, head=el('div',{class:'khead'},el('div',{class:'kt'},el('h2',{},g.title),el('div',{class:'sub'},g.sub)),g.legend||null,el('div',{class:'kfy'},fyPills()));
-    const grid=el('div',{class:'kgrid '+cls}); page.append(head,grid);
+    const grid=el('div',{class:'kgrid '+cls}), sb=t.all?sitePills(t.sec):null; page.append(head); if(sb) page.append(sb); page.append(grid); if(sb) sb.scrollLeft=barX;
     const pl=planFor(t,grid.clientWidth,grid.clientHeight); S.pg=Math.min(Math.max(0,S.pg),pl.pages-1);
     grid.style.setProperty('--cols',pl.cols); grid.style.setProperty('--rows',pl.rows);
     const cs=g.cards.slice(S.pg*pl.per,(S.pg+1)*pl.per); cs.forEach(c=>grid.append(c)); const rem=cs.length%pl.cols; if(pl.cols>1&&rem&&cs.length>1) cs[cs.length-1].style.gridColumn=`span ${pl.cols-rem+1}`; else cs.forEach(c=>c.style.gridColumn=''); }
+  /* a card that stays on screen through a re-layout (window resize, phone rotate) gets no new visibility event: draw it here */
+  requestAnimationFrame(()=>S.charts.forEach(c=>{ if(!c.inst&&c.box.isConnected&&c.box.clientWidth) initChart(c); }));
   updateBar(); writeHash(); }
 function pickTab(id){ if(id===S.tab&&S.pg===0) return; const {st,i}=stepIdx(), j=st.findIndex(x=>x.id===id&&x.pg===0); S.tab=id; S.pg=0; mountPage(j>i?'next':'prev'); }
 function goStep(d){ const {st,i}=stepIdx(), j=i+d; if(j<0||j>=st.length) return; S.tab=st[j].id; S.pg=st[j].pg; mountPage(d>0?'next':'prev'); }
@@ -1168,17 +1091,17 @@ function bindNav(){
 function render(opts){ opts=opts||{}; const M=S.M; disposeCharts(); const main=$('#main'); main.innerHTML='';
   S.noAnim=!!opts.noAnim;
   if(!M||!M.months.length||!M.sites.length){ S.tabs=null; main.append(emptyState()); updateDock(); return; }
-  if(!M.sites.includes(S.site)) S.site=M.sites[0];
-  const eM=M.models('exc',S.site),tM=M.models('tip',S.site), P=buildPeriods(S.view);
-  const tabs=[{id:'overview',label:'Overview',sec:'ov'}];
+  if(!isOv()&&!M.sites.includes(S.site)) S.site=M.sites[0];
+  const eM=isOv()?[]:M.models('exc',S.site),tM=isOv()?[]:M.models('tip',S.site), P=buildPeriods(S.view);
+  const tabs=isOv()?buildOverallTabs(P):[{id:'overview',label:'Overview',sec:'ov'}];
   if(eM.length) buildExcGroups(S.site,P).forEach(g=>tabs.push({id:g.id,label:g.tab,sec:'exc',group:g}));
   if(tM.length) buildTipGroups(S.site,P).forEach(g=>tabs.push({id:g.id,label:g.tab,sec:'tip',group:g}));
   S.tabs=tabs;
   if(S.tabSec){ const t=tabs.find(x=>x.sec===S.tabSec); if(t) S.tab=t.id; S.tabSec=null; }
-  if(!tabs.some(x=>x.id===S.tab)) S.tab='overview';
+  if(!tabs.some(x=>x.id===S.tab)) S.tab=tabs[0].id;
   if(!opts.keepScroll) S.pg=0;
   const lastFy=M.fyList[M.fyList.length-1];
-  main.append(barEl(),el('div',{class:'kpage',id:'kpage'}),el('div',{class:'foot kfoot'},el('span',{},`${fyTag(lastFy)}  ·  data covers the period up to ${MONL[+M.months[M.last].slice(5,7)-1]} only`),el('span',{},`Site ${pad2(M.sites.indexOf(S.site)+1)} of ${pad2(M.sites.length)}`)));
+  main.append(barEl(),el('div',{class:'kpage',id:'kpage'}),el('div',{class:'foot kfoot'},el('span',{},`${fyTag(lastFy)}  ·  data covers the period up to ${MONL[+M.months[M.last].slice(5,7)-1]} only`),el('span',{},isOv()?`Overall  ·  ${M.sites.filter(s=>!S.siteOff.has(s)).length} of ${M.sites.length} sites selected`:`Site ${pad2(M.sites.indexOf(S.site)+1)} of ${pad2(M.sites.length)}`)));
   S.turn=!opts.noTurn&&FX();
   updateDock(); syncDockH(); mountPage();
   if(opts.pulse) $$('.card',main).forEach(c=>c.classList.add('pulse'));
@@ -1189,18 +1112,24 @@ function render(opts){ opts=opts||{}; const M=S.M; disposeCharts(); const main=$
 /* ================= dock: site combo, view segmented control ================= */
 function fillRange(){ const f=S.from||1,t=S.to||12; $('#rFrom').value=String(f); $('#rTo').value=String(t); $('#rAll').disabled=(f===1&&t===12); }
 function setRange(f,t){ f=+f; t=+t; S.from=(f===1&&t===12)?null:f; S.to=(f===1&&t===12)?null:t; if(S.from==null&&S.to==null){} writeHash(); render({keepScroll:true,noTurn:true,noAnim:true}); }
-function updateDock(){ const M=S.M; if(!M||!M.sites.length) return; const mon=S.view==='month'; $('#range').hidden=!mon; $('#dock').classList.toggle('has-range',mon); document.body.classList.toggle('rng',mon); if(mon) fillRange(); const idx=M.sites.indexOf(S.site); $('#comboNo').textContent=pad2(idx+1); $('#comboNm').textContent=SN(S.site)||'-';
+function updateDock(){ const M=S.M; if(!M||!M.sites.length) return; const mon=S.view==='month'; $('#range').hidden=!mon; $('#dock').classList.toggle('has-range',mon); document.body.classList.toggle('rng',mon); if(mon) fillRange(); const idx=M.sites.indexOf(S.site); $('#comboNo').textContent=isOv()?'\u2211':pad2(idx+1); $('#comboNm').textContent=isOv()?'Overall':(SN(S.site)||'-');
   $$('#seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.view)); positionThumb(); }
 function positionThumb(){ const b=$('#seg button[aria-selected=true]'),t=$('#segThumb'); if(!b) return; t.style.width=b.offsetWidth+'px'; t.style.transform=`translateX(${b.offsetLeft-5}px)`; }
 let comboItems=[],comboAct=0;
 function buildCombo(){ const M=S.M,q=nk($('#comboQ').value),ul=$('#comboList'); ul.innerHTML=''; comboItems=[];
+  if(!q||'overall'.startsWith(q)||'allsites'.startsWith(q)){ const li=el('li',{role:'option',id:'optAll','aria-selected':String(isOv()),'data-site':OV},el('span',{class:'no'},'\u2211'),el('span',{class:'nm'},'Overall'),el('span',{class:'badge tp'},'ALL SITES'));
+    li.addEventListener('click',()=>chooseSite(OV)); ul.append(li); comboItems.push(li); }
   M.sites.forEach((s,i)=>{ if(q&&!nk(s).includes(q)) return; const li=el('li',{role:'option',id:'opt'+i,'aria-selected':s===S.site,'data-site':s},el('span',{class:'no'},pad2(i+1)),el('span',{class:'nm'},SN(s)));
     li.addEventListener('click',()=>chooseSite(s)); ul.append(li); comboItems.push(li); });
   comboAct=Math.max(0,comboItems.findIndex(li=>li.dataset.site===S.site)); markAct(); }
 function markAct(){ comboItems.forEach((li,i)=>li.classList.toggle('act',i===comboAct)); const a=comboItems[comboAct]; if(a){ $('#comboQ').setAttribute('aria-activedescendant',a.id); a.scrollIntoView({block:'nearest'}); } }
 function openCombo(){ const c=$('#combo'); if(!S.M||!S.M.sites.length) return; c.classList.add('open'); $('#comboBtn').setAttribute('aria-expanded','true'); $('#comboQ').value=''; buildCombo(); setTimeout(()=>$('#comboQ').focus(),30); }
 function closeCombo(){ $('#combo').classList.remove('open'); $('#comboBtn').setAttribute('aria-expanded','false'); }
-function chooseSite(s){ closeCombo(); if(s===S.site) return; S.site=s; ls.set('ampl.site',s); S.hidden.clear(); render({}); }
+function chooseSite(s){ closeCombo(); if(s===S.site) return;
+  /* keep the same KPI open when moving between a site and Overall */
+  if(s===OV){ const K=OV_KPI.find(x=>x.from===S.tab); S.tab=K?K.id:'all-prod'; }
+  else if(isOv()){ const K=OV_KPI.find(x=>x.id===S.tab); S.tab=K?K.from:'overview'; }
+  S.site=s; ls.set('ampl.site',s); S.hidden.clear(); render({}); }
 function bindDock(){
   $('#comboBtn').addEventListener('click',()=>$('#combo').classList.contains('open')?closeCombo():openCombo());
   $('#comboQ').addEventListener('input',buildCombo);
@@ -1497,146 +1426,6 @@ function burst(x,y){ if(!FX()) return; const cv=el('canvas',{style:'position:fix
   x=x==null?innerWidth/2:x; y=y==null?innerHeight/2:y; const cols=['#FFC21A','#FF6A00','#5AB0F0','#0F4C9A','#1B8A3A','#7B3FA0','#ffffff']; const ps=Array.from({length:110},()=>{ const a=Math.random()*Math.PI*2,s=3+Math.random()*9; return {x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3,r:2+Math.random()*4,c:cols[(Math.random()*cols.length)|0],life:1,rot:Math.random()*6}; });
   const t0=performance.now(); (function f(t){ const k=(t-t0)/1500; cx.clearRect(0,0,innerWidth,innerHeight); ps.forEach(p=>{ p.vy+=.22;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.rot+=.2;p.life=Math.max(0,1-k); cx.save();cx.globalAlpha=p.life;cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore(); }); if(k<1) requestAnimationFrame(f); else cv.remove(); })(t0); }
 
-/* ================= Excel upload ================= */
-function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Could not load '+src+' - check your internet connection')); document.head.append(s); }); }
-async function ensureXLSX(){ if(window.XLSX) return; await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'); }
-function isoFromSerial(v){ const d=new Date(Math.round((v-25569)*86400000)); return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate()); }
-async function readWorkbook(file){
-  await ensureXLSX(); const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:false}); const grids={},names={};
-  wb.SheetNames.forEach(n=>{ const k=nk(n); const kind=k.indexOf('excav')>=0?'exc':(k.indexOf('tipper')>=0||k.indexOf('dumper')>=0)?'tip':null; if(!kind||grids[kind]) return;
-    const g=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:true});
-    g.forEach(r=>{ if(typeof r[0]==='number'&&r[0]>20000&&r[0]<80000) r[0]=isoFromSerial(r[0]); else if(r[0] instanceof Date) r[0]=r[0].toISOString().slice(0,10); r.forEach((v,i)=>{ if(typeof v==='string') r[i]=v.trim(); }); });
-    grids[kind]=g; names[kind]=n; });
-  return {grids,names,sheetNames:wb.SheetNames};
-}
-function diffDatasets(cur,nw,mode){
-  const res={newMonths:[],changed:{},filled:{},removed:[],newSites:[],newModels:[],cells:0};
-  const hasCur=cur&&cur.months&&cur.months.length; const cm=new Set(hasCur?cur.months:[]); nw.months.forEach(m=>{ if(!cm.has(m)) res.newMonths.push(m); });
-  if(mode==='replace'&&hasCur){ const nm=new Set(nw.months); cur.months.forEach(m=>{ if(!nm.has(m)) res.removed.push(m); }); }
-  const ci={}; if(hasCur) cur.months.forEach((m,i)=>ci[m]=i);
-  ['exc','tip'].forEach(k=>{ for(const s in nw[k]){ const cs=hasCur&&cur[k]&&cur[k][s]; if(!cs&&hasCur) res.newSites.push((k==='exc'?'Excavator':'Tipper')+': '+s);
-    for(const m in nw[k][s]){ if(cs&&!cs[m]) res.newModels.push(`${s} ${m}`); for(const key in nw[k][s][m]){ const arr=nw[k][s][m][key],carr=cs&&cs[m]&&cs[m][key]; nw.months.forEach((mo,j)=>{ const v=arr[j]; if(v==null||ci[mo]==null) return; const old=carr?carr[ci[mo]]:null; if(old==null){ if(cs&&cs[m]) { res.filled[mo]=(res.filled[mo]||0)+1; res.cells++; } } else if(Math.abs(old-v)>1e-9){ res.changed[mo]=(res.changed[mo]||0)+1; res.cells++; } }); } } } });
-  return res;
-}
-function mergeDatasets(cur,nw,mode){ if(mode==='replace'||!cur||!cur.months.length) return nw; const months=[...new Set([...cur.months,...nw.months])].sort(); const out={months,fy:Object.assign({},cur.fy,nw.fy),exc:{},tip:{},labels:{exc:{},tip:{}}};
-  const ci={},ni={}; cur.months.forEach((m,i)=>ci[m]=i); nw.months.forEach((m,i)=>ni[m]=i);
-  ['exc','tip'].forEach(k=>{ const sites=new Set([...Object.keys(cur[k]||{}),...Object.keys(nw[k]||{})]); sites.forEach(s=>{ const models=new Set([...Object.keys((cur[k]||{})[s]||{}),...Object.keys((nw[k]||{})[s]||{})]); models.forEach(m=>{ const keys=new Set([...Object.keys((((cur[k]||{})[s]||{})[m])||{}),...Object.keys((((nw[k]||{})[s]||{})[m])||{})]); keys.forEach(key=>{ const a=(((cur[k]||{})[s]||{})[m]||{})[key],b=(((nw[k]||{})[s]||{})[m]||{})[key]; const arr=months.map(mo=>{ const nv=b&&ni[mo]!=null?b[ni[mo]]:null; if(nv!=null) return nv; return a&&ci[mo]!=null?a[ci[mo]]:null; }); (((out[k][s]=out[k][s]||{})[m]=out[k][s][m]||{}))[key]=arr; }); }); }); });
-  return out; }
-function openUpload(){
-  const st={file:null,grids:null,ds:null,diff:null,mode:'merge',busy:false};
-  const steps=['Parse','Validate','Diff','Upload','Verify'].map((t,i)=>el('span',{class:'step','data-i':i},el('b',{},i+1),t));
-  const setStep=(i,done)=>steps.forEach((s,j)=>{ s.classList.toggle('on',!!(j===i&&!done)); s.classList.toggle('done',!!(j<i||(done&&j<=i))); });
-  const fileIn=el('input',{type:'file',accept:'.xlsx,.xlsm,.xls',class:'sr',id:'upFile','aria-label':'Choose Excel file'});
-  const drop=el('div',{class:'drop',tabindex:'0',role:'button','aria-label':'Drop an Excel file here or press Enter to choose one'},el('div',{html:icon('upload')}),el('div',{class:'big'},'Drop your Excel here'),el('div',{class:'sub'},'Same format as Productivity_of_EX__TP.xlsx - sheets "Excavator" and "Tipper"'),fileIn);
-  const report=el('div',{}), ringBox=el('div',{style:'display:flex;justify-content:center'}), actions=el('div',{class:'mrow'});
-  const root=el('div',{},el('div',{class:'eyebrow'},'DATA SOURCE'),el('h2',{},'Upload Excel'),el('div',{class:'sub'},S.demo?'Demo mode - changes stay in this browser only.':'The file is validated here first, then merged into your Google Sheet.'),drop,el('div',{class:'steps'},steps),report,ringBox,actions);
-  openModal(root,{label:'Upload Excel',onClose:()=>{}});
-  const pick=()=>fileIn.click(); drop.addEventListener('click',pick); drop.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();} });
-  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')})); ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
-  drop.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) handle(f); }); fileIn.addEventListener('change',()=>{ if(fileIn.files[0]) handle(fileIn.files[0]); });
-  const fail=(msg)=>{ report.innerHTML=''; report.append(el('div',{class:'note bad'},msg)); ringBox.innerHTML=''; actions.innerHTML=''; setStep(-1); const m=$('.modal'); if(m){ m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); } toast(msg,'err',5200); };
-  async function handle(file){
-    try{
-      st.file=file; report.innerHTML=''; actions.innerHTML=''; setStep(0);
-      if(!/\.(xlsx|xlsm|xls)$/i.test(file.name)) throw new Error('Please choose an Excel file (.xlsx).');
-      const {grids,names,sheetNames}=await readWorkbook(file); st.grids=grids; setStep(1);
-      if(!grids.exc&&!grids.tip) throw new Error('No "Excavator" or "Tipper" sheet found. Sheets in this file: '+sheetNames.join(', '));
-      const al=APARSE.normAliases((S.M&&S.M.cfg.aliases)||{});
-      const pe=grids.exc?APARSE.parseGrid(grids.exc,'exc',al):null, pt=grids.tip?APARSE.parseGrid(grids.tip,'tip',al):null;
-      const errs=[]; [['Excavator',pe],['Tipper',pt]].forEach(([n,p])=>{ if(p&&!p.ok) errs.push(n+': '+p.errors.join('; ')); }); if(errs.length) throw new Error(errs.join(' | '));
-      st.ds=APARSE.buildDataset(pe,pt); setStep(2);
-      const cur=S.M&&S.M.months.length?S.M.D:null; st.pe=pe; st.pt=pt; st.cur=cur;
-      renderReport(pe,pt,names);
-    }catch(e){ fail(e.message||String(e)); }
-  }
-  function renderReport(pe,pt,names){
-    const ds=st.ds, rng=ds.months.length?`${MON[+ds.months[0].slice(5,7)-1]}-${ds.months[0].slice(2,4)} to ${MON[+ds.months.at(-1).slice(5,7)-1]}-${ds.months.at(-1).slice(2,4)}`:'-';
-    const exS=pe?pe.sites.length:0,tpS=pt?pt.sites.length:0,unk=[].concat(pe?pe.unknownLabels:[],pt?pt.unknownLabels:[]),pf=(pe?pe.pctFixed:0)+(pt?pt.pctFixed:0);
-    const rep=el('div',{class:'rep'},el('div',{},el('b',{},ds.months.length),'months found ('+rng+')'),el('div',{},el('b',{},exS),'excavation sites'+(names.exc?' · sheet "'+names.exc+'"':'')),el('div',{},el('b',{},tpS),'transportation sites'+(names.tip?' · sheet "'+names.tip+'"':'')));
-    report.innerHTML=''; report.append(el('div',{class:'note good'},'✓ File structure is valid.'),rep);
-    if(!pe) report.append(el('div',{class:'note warn'},'No Excavator sheet in this file - excavation data will stay as it is.'));
-    if(!pt) report.append(el('div',{class:'note warn'},'No Tipper sheet in this file - transportation data will stay as it is.'));
-    if(unk.length) report.append(el('div',{class:'note warn'},'New / unrecognised metric rows (kept as new, not errors): '+unk.join(', ')));
-    if(pf) report.append(el('div',{class:'note'},`Availability / Utilization given as fractions were converted to percent (${pf} values).`));
-    const modeRow=el('div',{class:'mrow'});
-    const mkMode=(v,t,d)=>{ const r=el('input',{type:'radio',name:'upmode',value:v}); if(st.mode===v) r.checked=true; r.addEventListener('change',()=>{ st.mode=v; renderDiff(); }); return el('label',{title:d},r,t); };
-    modeRow.append(mkMode('merge','Merge (recommended)','Adds new months, updates changed values, never deletes'),mkMode('replace','Replace everything','Overwrites all data with this file. A backup is saved first.'));
-    const diffBox=el('div',{}); const confirm=el('input',{class:'txt',placeholder:'Type REPLACE to confirm',style:'max-width:240px;display:none','aria-label':'Type REPLACE to confirm'});
-    report.append(modeRow,diffBox,confirm);
-    const go=el('button',{class:'btn3d',disabled:false,html:icon('upload')+(S.demo?' Apply (demo)':' Upload to Google Sheet')}); const dl=el('button',{class:'ibtn ghost',onclick:exportExcel,html:icon('download')+' Download current data'});
-    actions.innerHTML=''; actions.append(go,dl);
-    confirm.addEventListener('input',()=>{ go.disabled=st.mode==='replace'&&confirm.value.trim()!=='REPLACE'; });
-    function renderDiff(){ const d=st.diff=diffDatasets(st.cur,ds,st.mode); diffBox.innerHTML=''; const rows=[];
-      const nm=d.newMonths.map(m=>`${MON[+m.slice(5,7)-1]}-${m.slice(2,4)}`);
-      if(!st.cur) rows.push('First upload: all '+ds.months.length+' months will be added.'); else {
-        if(nm.length) rows.push(`New months (${nm.length}): ${nm.join(', ')}`);
-        Object.keys(d.changed).sort().forEach(m=>rows.push(`${MON[+m.slice(5,7)-1]}-${m.slice(2,4)}: ${d.changed[m]} value${d.changed[m]>1?'s':''} changed`));
-        Object.keys(d.filled).sort().forEach(m=>rows.push(`${MON[+m.slice(5,7)-1]}-${m.slice(2,4)}: ${d.filled[m]} blank cell${d.filled[m]>1?'s':''} filled`));
-        if(d.newSites.length) rows.push('New sites: '+d.newSites.map(SN).join(', ')); if(d.newModels.length) rows.push('New models: '+d.newModels.map(SN).join(', '));
-        if(st.mode==='replace'&&d.removed.length) rows.push('Months that will be REMOVED: '+d.removed.join(', '));
-        if(!rows.length) rows.push('No differences - the sheet already matches this file.'); }
-      diffBox.append(el('div',{class:'eyebrow',style:'margin:8px 0 4px'},'WHAT WILL CHANGE'),el('div',{class:'diff'},rows.map(r=>el('div',{},r))));
-      confirm.style.display=st.mode==='replace'?'block':'none'; go.disabled=st.mode==='replace'&&confirm.value.trim()!=='REPLACE'; }
-    renderDiff();
-    go.addEventListener('click',()=>submit(go));
-  }
-  async function submit(btn){
-    if(st.busy) return; st.busy=true; btn.disabled=true;
-    const ring=el('div',{class:'ring','data-t':'0%'}); ringBox.innerHTML=''; ringBox.append(ring); const prog=p=>{ ring.style.setProperty('--p',p); ring.dataset.t=Math.round(p)+'%'; };
-    try{
-      setStep(3); prog(8);
-      if(S.demo){ S.payload=Object.assign({},S.payload,{data:mergeDatasets(S.payload.data,st.ds,st.mode)}); await new Promise(r=>setTimeout(r,500)); prog(100); }
-      else {
-        const sheets={}; if(st.grids.exc) sheets.Excavator=st.grids.exc; if(st.grids.tip) sheets.Tipper=st.grids.tip;
-        const body={action:'uploadWorkbook',mode:st.mode,filename:st.file.name,sheets}; const str=JSON.stringify(body); let res;
-        if(str.length>(window.__CHUNK_AT||3500000)){ const id='up'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); const SZ=900000; const total=Math.ceil(str.length/SZ);
-          let r=await api.post({action:'uploadBegin',uploadId:id}); if(!r.ok) throw new Error(r.error);
-          for(let i=0;i<total;i++){ r=await api.post({action:'uploadPart',uploadId:id,index:i,total,text:str.slice(i*SZ,(i+1)*SZ)}); if(!r.ok) throw new Error(r.error); prog(8+80*(i+1)/total); }
-          res=await api.post({action:'uploadCommit',uploadId:id,mode:st.mode,filename:st.file.name}); }
-        else { prog(30); res=await api.post(body); }
-        if(!res||!res.ok) throw new Error((res&&res.error)||'Upload failed'); prog(92); st.res=res;
-      }
-      setStep(4); await loadData(true); prog(100); setStep(4,true);
-      S.M=buildModel(S.payload); S.hidden.clear(); closeModal(); render({keepScroll:true,noTurn:true,pulse:true}); burst(innerWidth/2,innerHeight/3);
-      const r=st.res&&st.res.stats; toast(S.demo?'Applied in demo mode':`Uploaded successfully${r?` - ${r.monthsAdded.length} new month(s), ${r.cellsChanged} cell(s) updated`:''}`,'ok',5200);
-    }catch(e){ st.busy=false; btn.disabled=false; ringBox.innerHTML=''; setStep(-1); const m=$('.modal'); if(m){ m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); } report.prepend(el('div',{class:'note bad'},'Upload failed: '+(e.message||e)+' - nothing was changed.')); toast('Upload failed: '+(e.message||e),'err',6000); }
-  }
-}
-/* optional: rebuild an Excel workbook in the same layout from the current data */
-const EXC_LABELS=[['prod','Productivity Cum/Hrs.'],['wh','Working Hrs./Day'],['maint','Under Mainte /Day'],['idleA','Allowable Idle Hr./Day'],['idleN','Non Allowable Idle Hrs./Day'],['susp','Susp. Hrs./Day'],['blast','Blasting./Day'],['avail','Availabity In %'],['util','Utilization In %'],['trips','Trip/Hr.'],['hsdHr','HSD/Hr.'],['hsdCum','HSD/Cum.'],['pf','Power Factor'],[null,null]];
-const TIP_LABELS=[['fy',null],['wh','Working Hour. / Day'],['avail','Availability in %'],['util','Utilization in %'],['trips','Trip / Hr.'],[null,'Dumper Factor'],['dfObVB','Insitu OB (V+B)'],['dfObS','Insitu OB (S)'],['dfObV500','Insitu OB (V 500)'],['dfCoalVB','Coal (V+B)'],['dfCoalV500','Coal (V 500)'],['dfCoalS','Coal (S)'],['dfCoalBodyV','Coal Body (V)'],[null,'KMPL'],['kmFmx460','FMX V-460'],['kmBharatBenz','BHARATBENZ'],['kmFmx500','FMX V-500'],['kmSany','SANY TIPPER'],['lead','Lead']];
-async function exportExcel(){ try{ if(!S.M||!S.M.months.length) throw new Error('No data to export'); await ensureXLSX(); const D=S.M.D,wb=XLSX.utils.book_new();
-  const mk=(kind,labels,siteRow)=>{ const sites=Object.keys(D[kind]||{}); const cols=[]; sites.forEach(s=>Object.keys(D[kind][s]).forEach((m,j)=>cols.push({s,m,first:j===0}))); if(!cols.length) return null; const aoa=[]; const width=2+cols.length;
-    for(let r=0;r<siteRow;r++) aoa.push(new Array(width).fill(null)); aoa.push([null,'Site',...cols.map(c=>c.first?c.s:null)]); aoa.push([null,'Model',...cols.map(c=>c.m)]);
-    D.months.forEach((ym,i)=>{ const serial=Math.round(Date.UTC(+ym.slice(0,4),+ym.slice(5,7)-1,1)/86400000)+25569; labels.forEach(([key,label])=>{ const row=[{t:'n',v:serial,z:'mmm-yy'},key==='fy'?'FY '+S.M.fyOf[i]:label]; cols.forEach(c=>{ let v=key&&key!=='fy'?(((D[kind][c.s]||{})[c.m]||{})[key]||[])[i]:null; if(v!=null&&kind==='tip'&&(key==='avail'||key==='util')) v=v/100; row.push(v==null?null:v); }); aoa.push(row); }); });
-    return XLSX.utils.aoa_to_sheet(aoa); };
-  const e=mk('exc',EXC_LABELS,0),t=mk('tip',TIP_LABELS,1); if(e) XLSX.utils.book_append_sheet(wb,e,'Excavator'); if(t) XLSX.utils.book_append_sheet(wb,t,'Tipper');
-  XLSX.writeFile(wb,'Productivity_of_EX__TP_export.xlsx'); toast('Excel downloaded','ok',2500); }catch(e){ toast('Export failed: '+e.message,'err'); } }
-
-/* ================= targets editor ================= */
-function openTargets(){
-  if(!S.M||!S.payload) return; const rows=(S.payload.targets||[]).map(t=>Object.assign({},t)); const wh=el('input',{class:'txt',type:'number',step:'0.1',min:'1',max:'24',value:S.M.cfg.whTarget||21.5,'aria-label':'Default working-hours target'});
-  const tb=el('tbody'); const addRow=(t)=>{ const r={site:'',equipment:'Excavator',model:'',metric:'Productivity (Cum/Hr)',target:'',active:true,...t}; const tr=el('tr',{});
-    const inp=(k,w,type)=>{ const i=el('input',{class:'txt',type:type||'text',value:r[k]==null?'':r[k],style:w?`min-width:${w}px`:'','aria-label':k}); i.addEventListener('input',()=>{ r[k]=type==='number'?(i.value===''?'':Number(i.value)):i.value; }); return i; };
-    const eq=el('select',{class:'txt','aria-label':'equipment'},el('option',{value:'Excavator'},'Excavator'),el('option',{value:'Tipper'},'Tipper')); eq.value=r.equipment; eq.addEventListener('change',()=>r.equipment=eq.value);
-    const mt=el('select',{class:'txt','aria-label':'metric'},el('option',{value:'Productivity (Cum/Hr)'},'Productivity (Cum/Hr)'),el('option',{value:'Working Hours (Hrs/Day)'},'Working Hours (Hrs/Day)')); mt.value=/work|hour/i.test(r.metric)?'Working Hours (Hrs/Day)':'Productivity (Cum/Hr)'; r.metric=mt.value; mt.addEventListener('change',()=>r.metric=mt.value);
-    const act=el('input',{type:'checkbox','aria-label':'active'}); act.checked=r.active!==false; act.addEventListener('change',()=>r.active=act.checked);
-    const del=el('button',{class:'ibtn ghost sm','aria-label':'Remove row',html:icon('close'),onclick:()=>{ const i=rows.indexOf(r); if(i>=0) rows.splice(i,1); tr.remove(); }});
-    tr.append(el('td',{},inp('site',90)),el('td',{},eq),el('td',{},inp('model',80)),el('td',{},mt),el('td',{},inp('target',80,'number')),el('td',{},act),el('td',{},del)); tb.append(tr); return r; };
-  const list=rows.map(r=>({...r})); rows.length=0; list.forEach(r=>rows.push(addRow(r)));
-  const save=el('button',{class:'btn3d',html:icon('check')+' Save targets'});
-  const root=el('div',{},el('div',{class:'eyebrow'},'TARGETS'),el('h2',{},'Edit targets'),el('div',{class:'sub'},'Dotted target lines come from here. Leave a target blank for no line. Excavators without a working-hours row use the default below.'),
-    el('div',{class:'mrow'},el('label',{},'Default working-hours target (hrs/day)',wh)),
-    el('div',{style:'overflow:auto;max-height:46vh;border:1px solid var(--line);border-radius:14px;padding:6px'},el('table',{class:'ttab'},el('thead',{},el('tr',{},['Site','Equipment','Model','Metric','Target','Active',''].map(h=>el('th',{},h)))),tb)),
-    el('div',{class:'mrow'},el('button',{class:'ibtn ghost',onclick:()=>rows.push(addRow({})),html:'+ Add row'}),save));
-  openModal(root,{label:'Edit targets'});
-  save.addEventListener('click',async()=>{ save.disabled=true; try{ const clean=rows.filter(r=>r.site&&r.metric).map(r=>({site:String(r.site).trim(),equipment:r.equipment,model:String(r.model||'').trim(),metric:r.metric,target:r.target===''?null:Number(r.target),active:r.active!==false})); const w=Number(wh.value);
-      if(!(w>0&&w<=24)) throw new Error('Default working-hours target must be between 0 and 24');
-      if(!S.demo){ const res=await api.post({action:'saveTargets',targets:clean,whTarget:w}); if(!res.ok) throw new Error(res.error); await loadData(true); }
-      else { S.payload.targets=clean; S.payload.config.whTarget=w; S.M=buildModel(S.payload); }
-      closeModal(); render({keepScroll:true,noTurn:true,pulse:true}); toast('Targets saved','ok'); burst(innerWidth/2,innerHeight/3); }catch(e){ save.disabled=false; toast(e.message||String(e),'err',5000); } });
-}
-
 /* ================= load / sync ================= */
 async function loadData(force){
   let payload;
@@ -1723,7 +1512,7 @@ async function boot(retry){
   try{ await waitFor(()=>window.echarts,20000); }catch(e){ toast('Chart library could not be loaded - check your connection','err',8000); }
   try{ await loadData(); }catch(e){ $('#main').innerHTML=''; $('#main').append(emptyState('Cannot reach the data source',true)); hideSplash(); toast(e.message||String(e),'err',7000); return; }
   const M=S.M; const v=H.view||ls.get('ampl.view'); if(['month','quarter','year'].includes(v)) S.view=v;
-  const site=(H.site&&M.sites.find(s=>nk(s)===nk(H.site)))||(ls.get('ampl.site')&&M.sites.find(s=>s===ls.get('ampl.site')))||M.sites[0]; S.site=site; if(H.kpi) S.tab=H.kpi; else if(H.section==='tip'||H.section==='exc') S.tabSec=H.section; { const f=+H.from,t=+H.to; if(f>=1&&f<=12&&t>=1&&t<=12&&!(f===1&&t===12)){ S.from=f; S.to=t; } }
+  const saved=ls.get('ampl.site'); const site=(H.site&&(nk(H.site)==='overall'?OV:M.sites.find(s=>nk(s)===nk(H.site))))||(saved===OV?OV:M.sites.find(s=>s===saved))||M.sites[0]; S.site=site; if(H.kpi) S.tab=H.kpi; else if(H.section==='tip'||H.section==='exc') S.tabSec=H.section; { const f=+H.from,t=+H.to; if(f>=1&&f<=12&&t>=1&&t<=12&&!(f===1&&t===12)){ S.from=f; S.to=t; } }
   buildCombo(); render({first:true}); updateDock();
   const wait=Math.max(0,(window.__FAST?0:1100)-(Date.now()-t0)); setTimeout(hideSplash,wait);
   if(!retry){ setInterval(poll,60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) poll(); }); }
@@ -1733,7 +1522,6 @@ function init(){
   const H=readHash(); applyTheme(H.theme==='dark'?'dark':(H.theme==='light'?'light':(ls.get('ampl.theme')==='dark'?'dark':'light'))); // light by default
   S.reduce=ls.get('ampl.reduce')==='1'; if(S.reduce) document.body.classList.add('reduce');
   $('#btnTheme').addEventListener('click',e=>setTheme(S.theme==='dark'?'light':'dark',e)); $('#btnTheme2').addEventListener('click',e=>setTheme(S.theme==='dark'?'light':'dark',e));
-  $('#btnUpload').addEventListener('click',openUpload); $('#btnTargets').addEventListener('click',openTargets);
   addEventListener('online',setOnline); addEventListener('offline',setOnline); setOnline();
   window.addEventListener('keydown',e=>{ if(e.altKey&&e.key.toLowerCase()==='r'){ S.reduce=!S.reduce; document.body.classList.toggle('reduce',S.reduce); ls.set('ampl.reduce',S.reduce?'1':'0'); if(S.bgRefresh) S.bgRefresh(); toast(S.reduce?'Effects reduced':'Effects on','ok',1500); } });
   bindDock(); bindNav(); bindTilt(); bindGyro(); bindInstall(); registerSW(); startBG(); S.bg=ls.get('ampl.bg'); if(!BG_MODES.includes(S.bg)) S.bg='aurora'; startMine(); $('#btnBg').addEventListener('click',openWallpaper); boot();
