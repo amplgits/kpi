@@ -448,8 +448,10 @@ html{height:100%;scroll-behavior:auto}
 .plantb .lbl{font-size:13px}
 .gchips{display:flex;gap:6px;align-items:center;overflow-x:auto;flex:0 0 auto;padding:2px 2px 8px;scrollbar-width:thin}
 .gchips .gl{font-size:12px;font-weight:800;color:var(--muted);margin-right:2px}
-.gchip{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.gchip[aria-pressed=true]{background:linear-gradient(180deg,#FFC21A,#FF6A00);color:#fff;border-color:transparent}
+.gsel{appearance:none;-webkit-appearance:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 30px 4px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;max-width:200px;
+  background:var(--card-solid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23FF6A00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center}
+.gsel[data-sel='1']{border-color:#FF6A00;box-shadow:0 0 0 2px rgba(255,106,0,.18)}
+[data-theme=dark] .gsel{color-scheme:dark}
 @media(max-width:767px){.modal.zoom{width:100vw;height:100dvh;border-radius:0;padding:12px 10px}.modal-b:has(.modal.zoom){padding:0}}
 
 /* ================= Overall (all sites compared) : site on/off buttons ================= */
@@ -536,7 +538,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby6ImLPAlR1PhEl
     <div class="brand-t"><b>AMPL <em class="hm">Performance </em>Hub</b><span>Excavation &amp; Transportation</span></div>
   </div>
   <div class="spacer"></div>
-  <div class="sync" id="sync" aria-live="polite"><i></i><span id="syncTxt">Connecting...</span></div>
+  <div class="sync" id="sync" aria-live="polite" style="display:none"><i></i><span id="syncTxt"></span></div>
   <div class="actions">
     <button class="ibtn warm" id="btnInstall" title="Install as an app" aria-label="Install app" hidden><svg class="i"><use href="#i-install"/></svg><span class="lbl">Install App</span></button>
     <button class="ibtn bg-btn" id="btnBg" title="Live wallpaper" aria-label="Choose live wallpaper"><svg class="i"><use href="#i-mine"/></svg></button>
@@ -861,15 +863,19 @@ function buildBdGroup(site){
   const M=S.M,view=S.view,BP=buildPeriods(view,M.bd); let ci=2;
   const cards=M.bdModels(site).map(model=>{
     const avail=bdGroupList(site,model), gs=bdSel(site,model,avail), a=bdAgg(site,model,BP,null,gs), vals=a.map(x=>x.r);
-    const chip=(label,on,fn)=>el('button',{type:'button',class:'gchip','aria-pressed':String(on),onclick:e=>{ e.stopPropagation(); fn(); }},label);
-    const setG=fn=>{ const k=site+'|'+model, cur=new Set((S.bdGrp||(S.bdGrp={}))[k]||[]); fn(cur); S.bdGrp[k]=[...cur]; render({keepScroll:true,noTurn:true,noAnim:true}); };
-    const filterEl=avail.length>1?el('div',{class:'gchips',role:'group','aria-label':'HMR group filter for '+model},el('span',{class:'gl'},'Group'),
-      chip('All',!gs,()=>setG(c=>c.clear())),avail.map(g=>chip(g||'No group',!!gs&&gs.has(g),()=>setG(c=>{ if(c.has(g)) c.delete(g); else c.add(g); })))):null;
+    const setG=fn=>{ const k=site+'|'+model, cur=new Set(); fn(cur); (S.bdGrp||(S.bdGrp={}))[k]=[...cur]; render({keepScroll:true,noTurn:true,noAnim:true}); };
+    const gval=g=>g===''?'__none__':g;
+    const gsel=el('select',{class:'gsel','aria-label':'HMR group for '+model,'data-sel':gs?'1':'0',onclick:e=>e.stopPropagation(),
+      onchange:e=>{ e.stopPropagation(); const v=gsel.value; setG(c=>{ if(v!=='__all__') c.add(v==='__none__'?'':v); }); }},
+      el('option',{value:'__all__'},'All'),avail.map(g=>el('option',{value:gval(g)},g||'No group')));
+    gsel.value=gs&&gs.size===1?gval([...gs][0]):'__all__';
+    const filterEl=avail.length>1?el('div',{class:'gchips',role:'group'},el('span',{class:'gl'},'Group'),gsel):null;
+
     const table=simpleTable(BP,[{name:'Excavators',vals:a.map(x=>x.n||null),dec:0},{name:'BD+Maint+RM (hrs)',vals:a.map(x=>x.h),dec:1},{name:'Cal days',vals:a.map(x=>x.d),dec:1},{name:'Hrs / Day',vals:vals,dec:2}]);
     const pb=el('button',{type:'button',class:'ibtn ghost sm plantb','aria-label':'Excavator-wise detail for '+model,title:'Excavator-wise (Plant No.) detail',html:icon('excavator')+'<span class="lbl">Plants</span>',onclick:e=>{ e.stopPropagation(); openPlants(site,model,BP,view,gs); }});
     return chartCard({title:model,i:ci++,hasData:hasData(vals),table,info:BD_INFO(),filterEl,actions:hasData(a.map(x=>x.h))?[pb]:null,
       build:()=>lineOption({periods:BP,view,values:vals,yName:'BD + Maint + RM Hr. / Day',dec:2,unit:'hrs/day',extraTip:(i,T)=>a[i].n?`<div style="margin-top:5px;color:${T.muted}">${num(a[i].h,1)} hrs \u00F7 ${num(a[i].d,1)} cal days &middot; ${a[i].n} excavator${a[i].n>1?'s':''}</div>`:''})}); });
-  return {id:'e-bd',tab:'BD + Maint',title:`${SN(site)} \u2013 EC BD Analysis`,sub:'Hrs / Day  \u00B7  one chart per excavator model  \u00B7  quarter & F.Y. = total hours \u00F7 total calendar days  \u00B7  "Plants" = each excavator',cards,remarks:null};
+  return {id:'e-bd',tab:'BD Analysis',title:`${SN(site)} \u2013 EC BD Analysis`,sub:'Hrs / Day  \u00B7  one chart per excavator model  \u00B7  quarter & F.Y. = total hours \u00F7 total calendar days  \u00B7  "Plants" = each excavator',cards,remarks:null};
 }
 /* ================= 24-hour breakup (100 % stacked horizontal bars) ================= */
 function breakupOption(o){
@@ -1133,7 +1139,7 @@ function siteCardEl(site,turn){ const M=S.M,idx=M.sites.indexOf(site)+1; const e
   const card=el('section',{class:'sitecard card3d tilt rise sweep'+(turn?' turn':''),'data-tilt':'2.4',style:'--i:1'},
     el('div',{},el('div',{class:'eyebrow'},`SITE ${pad2(idx)} OF ${pad2(M.sites.length)}`),el('h2',{class:'sitename'},SN(site)),el('div',{class:'sub'},`Equipment-model performance  ·  ${fyName(M.fyList[0])} to ${fyTag(M.fyList[M.fyList.length-1])}`)),
     el('div',{class:'secs',role:'tablist','aria-label':'Equipment section'},
-      mk('exc',eM,'ex','excavator','EXCAVATION','Productivity · Working Hours · 24-Hour Breakup · HSD per Cum · Powder Factor'+(M.bdModels(site).length?' · BD + Maint':''),'excavator model'),
+      mk('exc',eM,'ex','excavator','EXCAVATION','Productivity · Working Hours · 24-Hour Breakup · HSD per Cum · Powder Factor'+(M.bdModels(site).length?' · BD Analysis':''),'excavator model'),
       mk('tip',tM,'tp','truck','TRANSPORTATION','Working Hours · Dumper Factor · KMPL · Lead','vehicle model')));
   const left=card.firstElementChild; nameRO.observe(left); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ const h=left.querySelector('.sitename'); if(h) fitName(h); }); return card; }
 
@@ -1543,7 +1549,8 @@ async function loadData(force){
   S.payload=payload; S.version=payload.version; S.M=buildModel(payload); updateSync(); return payload;
 }
 function updateSync(){ const s=$('#sync'),t=$('#syncTxt'); s.classList.toggle('off',S.usingSnapshot||S.offline);
-  t.textContent=S.demo?'Demo data (not saved)':S.usingSnapshot?'Showing saved data':'Live · updated '+(S.lastSync?pad2(S.lastSync.getHours())+':'+pad2(S.lastSync.getMinutes()):'now'); }
+  const msg=S.demo?'Demo data (not saved)':S.usingSnapshot?'Showing saved data':'';   /* nothing is shown while the data is live */
+  t.textContent=msg; s.style.display=msg?'':'none'; }
 async function poll(){ if(S.demo||document.hidden||!navigator.onLine||modalEl) return; try{ const m=await api.get('getMeta'); if(m&&m.ok&&S.version&&m.version!==S.version){ await loadData(true); render({keepScroll:true,noTurn:true,pulse:true}); toast('New data available - dashboard updated','ok',3500); } else if(m&&m.ok){ S.lastSync=new Date(); if(S.usingSnapshot){ await loadData(true); render({keepScroll:true,noTurn:true}); } else updateSync(); } }catch(e){} }
 function setOnline(){ S.offline=!navigator.onLine; $('#offline').classList.toggle('on',S.offline); updateSync(); }
 
