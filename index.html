@@ -869,7 +869,7 @@ function buildBdGroup(site){
     const pb=el('button',{type:'button',class:'ibtn ghost sm plantb','aria-label':'Excavator-wise detail for '+model,title:'Excavator-wise (Plant No.) detail',html:icon('excavator')+'<span class="lbl">Plants</span>',onclick:e=>{ e.stopPropagation(); openPlants(site,model,BP,view,gs); }});
     return chartCard({title:model,i:ci++,hasData:hasData(vals),table,info:BD_INFO(),filterEl,actions:hasData(a.map(x=>x.h))?[pb]:null,
       build:()=>lineOption({periods:BP,view,values:vals,yName:'BD + Maint + RM Hr. / Day',dec:2,unit:'hrs/day',extraTip:(i,T)=>a[i].n?`<div style="margin-top:5px;color:${T.muted}">${num(a[i].h,1)} hrs \u00F7 ${num(a[i].d,1)} cal days &middot; ${a[i].n} excavator${a[i].n>1?'s':''}</div>`:''})}); });
-  return {id:'e-bd',tab:'BD + Maint',title:`${SN(site)} \u2013 BD + Maint + RM Hours per Day`,sub:'Hrs / Day  \u00B7  one chart per excavator model  \u00B7  quarter & F.Y. = total hours \u00F7 total calendar days  \u00B7  "Plants" = each excavator',cards,remarks:null};
+  return {id:'e-bd',tab:'BD + Maint',title:`${SN(site)} \u2013 EC BD Analysis`,sub:'Hrs / Day  \u00B7  one chart per excavator model  \u00B7  quarter & F.Y. = total hours \u00F7 total calendar days  \u00B7  "Plants" = each excavator',cards,remarks:null};
 }
 /* ================= 24-hour breakup (100 % stacked horizontal bars) ================= */
 function breakupOption(o){
