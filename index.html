@@ -754,7 +754,7 @@ function bdFleet(P,grp,sites){ const M=S.M;
       for(const i of p.idx){ const hv=x.h[i], dv=x.d[i]; if(hv==null&&dv==null) continue; if(grp!=null&&((x.g&&x.g[i])||'')!==grp) continue; ex.add(s+'|'+m+'|'+id); h+=hv||0; d+=dv||0; } }); }); });
     if(!ex.size) return {h:null,d:null,n:0,r:null};
     return {h,d,n:ex.size,r:d>=BD_MIN_DAYS?h/d:null}; }); }
-const BD_INFO=()=>`Per period: total BD + Maint + RM hours (Running Maint. + Maint + B.D. in Operation) of every excavator that was in this HMR group, divided by their total calendar days (Avl. hrs in operation / 24). All sites that are switched on are added together. A machine moves to a higher group as its hours grow, so each excavator-month is counted in the group it belonged to in that month. Quarters and financial years add up hours and days first and divide once \u2013 never an average of monthly values. A period with less than ${BD_MIN_DAYS} calendar day of availability is left blank. Point colour = level: Very Low below 1.00, Normal / Low 1.00\u20131.50, Moderate 1.50\u20132.50, High 2.50\u20133.00, Very High above 3.00 hrs/day.`;
+const BD_INFO=()=>`Per period: total BD + Maint + RM hours (Running Maint. + Maint + B.D. in Operation) of every excavator that was in this HMR group, divided by their total calendar days (Avl. hrs in operation / 24). All sites that are switched on are added together. A machine moves to a higher group as its hours grow, so each excavator-month is counted in the group it belonged to in that month. Quarters and financial years add up hours and days first and divide once \u2013 never an average of monthly values. The dotted line in each group chart is that group's average: total hours \u00F7 total calendar days of all periods shown. A period with less than ${BD_MIN_DAYS} calendar day of availability is left blank. Point colour = level: Very Low below 1.00, Normal / Low 1.00\u20131.50, Moderate 1.50\u20132.50, High 2.50\u20133.00, Very High above 3.00 hrs/day.`;
 /* ================= colour + chart helpers ================= */
 function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 const hexA=(h,a)=>{const[r,g,b]=hex2rgb(h);return`rgba(${r},${g},${b},${a})`};
@@ -785,10 +785,12 @@ function lineOption(o){
   const multi=!!o.multi, wide=innerWidth>=640, bh=(S.cbox&&S.cbox.clientHeight)||400;
   const mon=view==='month'&&n>12; const showLbl=true;   // every value is always labelled
   const bwid=(S.cbox&&S.cbox.clientWidth)||innerWidth, pitch=(bwid-100)/Math.max(1,n);
-  let ymax=0; (multi?[].concat(...o.multi.map(s=>s.values)):o.values).forEach(v=>{if(v!=null&&v>ymax)ymax=v}); if(o.target&&o.target>ymax) ymax=o.target;
+  let ymax=0; (multi?[].concat(...o.multi.map(s=>s.values)):o.values).forEach(v=>{if(v!=null&&v>ymax)ymax=v}); if(o.target&&o.target>ymax) ymax=o.target; if(o.avg!=null&&o.avg>ymax) ymax=o.avg;
   const lblW=(String(Math.floor(ymax||1)).length+(o.dec==null?1:o.dec)+1)*5.7+(mon?9:15), dense=pitch<lblW+1;   // labels too wide for the spacing between points -> stand them upright
   const dmax=ymax, ax=o.fixMax?{max:o.fixMax,step:o.fixMax/6}:roundAxis(o.target?Math.max(o.target*1.3,dmax*1.04):dmax*1.16||1), yMax=ax.max, stp=(bh<200&&Math.abs(ax.max/(ax.step*2)-Math.round(ax.max/(ax.step*2)))<1e-9)?ax.step*2:ax.step;   // axis top = target + 30% rounded UP to a round number (Working Hours: fixed 24)
-  const mkLine=o.target?{silent:true,symbol:'none',animation:false,lineStyle:{type:[2,5],color:T.target,width:2.2,cap:'round'},label:{show:false},data:[{yAxis:o.target}]}:null;
+  const mkAvg=(o.avg!=null&&!o.target)?{silent:true,symbol:'none',animation:false,lineStyle:{type:[2,5],color:T.text,width:1.8,opacity:.6,cap:'round'},
+    z:1,label:{show:false},data:[{yAxis:o.avg}]}:null;
+  const mkLine=mkAvg||o.target?mkAvg||{silent:true,symbol:'none',animation:false,lineStyle:{type:[2,5],color:T.target,width:2.2,cap:'round'},label:{show:false},data:[{yAxis:o.target}]}:null;
   const zoom=false;
   const series=[];
   const mk=(name,data,pal,extra,pos)=>{ const[a,b]=pal.line; return Object.assign({type:'line',name,data,symbol:'circle',symbolSize:mon?10:13,connectNulls:false,z:3,
@@ -832,7 +834,7 @@ function lineOption(o){
     xAxis:{type:'category',data:P.map(p=>p.ax),boundaryGap:true,axisLine:{lineStyle:{color:T.grid}},axisTick:{show:false},axisLabel:{color:T.muted,fontSize:view==='month'?11:12,lineHeight:15,interval:0,hideOverlap:false,rotate:view==='month'&&n>10?(wide?40:60):0}},
     yAxis:{type:'value',min:0,max:yMax,name:bh<150?'':o.yName,nameLocation:'middle',nameGap:46,nameTextStyle:{color:T.muted,fontSize:12,fontWeight:700},axisLabel:{color:T.muted,fontSize:11.5},interval:stp,splitLine:{lineStyle:{color:T.grid,type:'dashed'}}},
     dataZoom:zoom?[{type:'inside',startValue:wide?0:Math.max(0,n-12),endValue:n-1,zoomOnMouseWheel:'ctrl',moveOnMouseMove:true,preventDefaultMouseMove:false},{type:'slider',height:18,bottom:8,startValue:wide?0:Math.max(0,n-12),endValue:n-1,borderColor:'transparent',backgroundColor:T.grid,fillerColor:hexA('#5AB0F0',.28),handleStyle:{color:'#0F4C9A',borderColor:'#fff'},textStyle:{color:T.muted,fontSize:10},brushSelect:false}]:[],
-    series},animBase());
+    series},o.avg!=null&&!o.target?{title:{text:'- - -  Average: '+num(o.avg,dec)+' '+(o.unit||''),right:26,top:2,textStyle:{color:T.text,fontSize:12.5,fontWeight:700,fontFamily:FONT}}}:{},animBase());
   return opt;
 }
 
@@ -926,11 +928,12 @@ function buildBdTab(){
     const table=simpleTable(BP,[{name:'Excavators',vals:a.map(x=>x.n||null),dec:0},{name:'BD+Maint+RM (hrs)',vals:a.map(x=>x.h),dec:1},{name:'Cal days',vals:a.map(x=>x.d),dec:1},{name:'Hrs / Day',vals:vals,dec:2}]);
     table.head.push('Level'); table.rows.forEach((r,i)=>{ const b=bdBand(vals[i]); r.push(b?b.name:null); });
     const pb=el('button',{type:'button',class:'ibtn ghost sm plantb','aria-label':'Excavator-wise detail for HMR group '+bdGrpName(g),title:'Excavator-wise (Plant No.) detail',html:icon('excavator')+'<span class="lbl">Plants</span>',onclick:e=>{ e.stopPropagation(); openPlants(g,sites,BP,view); }});
+    const gAvg=bdFleet([{idx:[].concat(...BP.map(p=>p.idx))}],g,sites)[0].r;
     cards.push(chartCard({title:'HMR '+bdGrpName(g),i:ci++,hasData:hasData(vals),table,info:BD_INFO(),actions:[pb],minW:BP.length*46+110,
-      build:()=>lineOption({periods:BP,view,values:vals,band:bdBand,yName:'BD + Maint + RM Hr. / Day',dec:2,unit:'hrs/day',
+      build:()=>lineOption({periods:BP,view,values:vals,band:bdBand,avg:gAvg,yName:'BD + Maint + RM Hr. / Day',dec:2,unit:'hrs/day',
         extraTip:(i,T)=>{ const b=bdBand(vals[i]); return (b?`<div style="margin-top:5px"><b style="color:${b.c}">${b.name}</b></div>`:'')+(a[i].n?`<div style="margin-top:3px;color:${T.muted}">${num(a[i].h,1)} hrs \u00F7 ${num(a[i].d,1)} cal days &middot; ${a[i].n} excavator${a[i].n>1?'s':''}</div>`:''); }})})); });
   return {id:'all-bd',label:'BD Analysis',sec:'exc',all:true,bd:true,group:{title:'Overall \u2013 BD Analysis',
-    sub:'BD + Maint + RM Hrs / Day  \u00B7  one chart per HMR group  \u00B7  all selected sites added together  \u00B7  point colour = level  \u00B7  "Plants" = each excavator with its site',legend:bdLegendEl(),cards}};
+    sub:'BD + Maint + RM Hrs / Day  \u00B7  one chart per HMR group  \u00B7  all selected sites added together  \u00B7  dotted line = average of the group  \u00B7  point colour = level  \u00B7  "Plants" = each excavator with its site',legend:bdLegendEl(),cards}};
 }
 /* ================= 24-hour breakup (100 % stacked horizontal bars) ================= */
 function breakupOption(o){
